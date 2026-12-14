@@ -106,4 +106,8 @@
   --header-height: #{u.$header-height};
   --container-max-width: #{u.$container-max-width};
   --container-padding: var(--space-4);
+
+  @media (min-width: u.breakpoint('lg')) {
+    --header-height: #{u.$header-height-lg};
+  }
 }

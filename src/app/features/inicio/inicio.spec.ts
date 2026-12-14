@@ -18,6 +18,6 @@ describe('Inicio', () => {
     const elemento = fixture.nativeElement as HTMLElement;
 
     expect(elemento.querySelector('h1')).not.toBeNull();
-    expect(elemento.querySelector('app-reproductor-video')).not.toBeNull();
+    expect(elemento.querySelector('app-youtube-player')).not.toBeNull();
   });
 });

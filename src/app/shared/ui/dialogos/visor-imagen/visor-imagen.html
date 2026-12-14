@@ -1,6 +1,73 @@
-<div class="visor-imagen" role="dialog" aria-modal="true" [attr.aria-label]="descripcion()">
-  <button type="button" class="visor-imagen__cerrar" (click)="cerrar.emit()">
-    {{ etiquetaCerrar() }}
-  </button>
-  <img class="visor-imagen__imagen" [src]="origen()" [alt]="descripcion()" />
-</div>
+<dialog
+  #dialogo
+  class="visor-imagen"
+  [attr.aria-label]="imagenActual()?.alt"
+  (cancel)="alCancelar($event)"
+  (close)="cerrar()"
+  (click)="alPulsar($event)"
+>
+  @if (imagenActual(); as imagen) {
+    <img class="visor-imagen__imagen" [src]="imagen.origen" [alt]="imagen.alt" />
+    <button
+      type="button"
+      class="visor-imagen__control visor-imagen__control--cerrar"
+      [attr.aria-label]="'multimedia.cerrar' | translate"
+      (click)="cerrar()"
+    >
+      <svg
+        class="visor-imagen__icono"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+    </button>
+    @if (variasImagenes()) {
+      <button
+        type="button"
+        class="visor-imagen__control visor-imagen__control--anterior"
+        [attr.aria-label]="'multimedia.anterior' | translate"
+        (click)="anterior()"
+      >
+        <svg
+          class="visor-imagen__icono"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M15 5l-7 7 7 7" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="visor-imagen__control visor-imagen__control--siguiente"
+        [attr.aria-label]="'multimedia.siguiente' | translate"
+        (click)="siguiente()"
+      >
+        <svg
+          class="visor-imagen__icono"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+      <p class="visor-imagen__contador" aria-live="polite">
+        {{ actual() + 1 }} / {{ imagenes().length }}
+      </p>
+    }
+  }
+</dialog>

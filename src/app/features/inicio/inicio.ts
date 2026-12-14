@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { ReproductorVideo } from '@shared/ui/componentes/reproductor-video/reproductor-video';
+import { YoutubePlayer } from '@shared/ui/componentes/youtube-player/youtube-player';
 
 @Component({
   selector: 'app-inicio',
-  imports: [TranslatePipe, ReproductorVideo],
+  imports: [TranslatePipe, YoutubePlayer],
   templateUrl: './inicio.html',
   styleUrl: './inicio.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

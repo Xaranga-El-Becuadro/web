@@ -10,6 +10,11 @@ description: Convenciones de modelos, datos estáticos y configuración sin back
 - Los textos traducibles no van en los datos sino en `/public/i18n/`; los datos guardan la clave.
 - No hay carpeta `api/`, ni carpeta global de mocks, ni repositorios ni servicios HTTP de negocio.
 
+## Multimedia
+
+- Las fotos y miniaturas son archivos locales en `/public/images/`; los vídeos no se almacenan: se guardan como id de YouTube de 11 caracteres, que valida `idYoutubeValido` en `/src/app/shared/ui/multimedia.model.ts`. Un dato `null` hace que el componente muestre su placeholder.
+- El visor de imágenes recibe una colección de `ImagenVisor` (`origen` y `alt`), definida en ese mismo fichero.
+
 ## Configuración
 
 - `/src/app/core/config/contacto.config.ts`: teléfono de WhatsApp y correo.

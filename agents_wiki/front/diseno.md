@@ -1,5 +1,5 @@
 ---
-description: Catálogo del sistema de diseño de la web con paleta y contraste, tipografías, espaciado, formas, movimiento, breakpoints y clases BEM
+description: Catálogo del sistema de diseño de la web con paleta y contraste, tipografías, espaciado, formas, movimiento, breakpoints, altura de la cabecera, clases BEM y componentes multimedia
 ---
 
 # Sistema de diseño
@@ -35,6 +35,7 @@ description: Catálogo del sistema de diseño de la web con paleta y contraste, 
 ## Breakpoints
 
 - Mobile First, en `/src/styles/s01_utilities/_breakpoints.scss`: `sm` 36 rem, `md` 48 rem, `lg` 64 rem y `xl` 80 rem.
+- La cabecera fija mide 4 rem bajo `lg` y 5 rem desde `lg`. Su enlace activo va en `--color-primary` con subrayado; el verde sobre negro supera AA con holgura.
 - Una media query se escribe `@media (min-width: u.breakpoint('md'))`, con `@use 's01_utilities' as u;`. No hay mixins.
 
 ## Clases
@@ -45,3 +46,12 @@ description: Catálogo del sistema de diseño de la web con paleta y contraste, 
 - `l-container` (ancho máximo y padding lateral), `l-grid` con `--2` y `--3` desde `md`, y `l-section` con `--alt` (fondo `--color-bg-secondary`) y relleno de `--space-8`, y `--space-9` desde `md`.
 - `g-mt-0` a `g-mt-9` y `g-mb-0` a `g-mb-9`, `g-text-center`, `g-text-bold`, `g-text-accent`, `g-visually-hidden`, `g-hidden` y `g-hidden-md-up`.
 - `placeholder` (componente Angular) usa `--color-placeholder-bg` para imágenes y vídeos que aún no existen.
+
+## Multimedia
+
+- Proporciones (`PROPORCIONES` en `shared/ui/multimedia.model.ts`): `video` y `horizontal` 16/9, `vertical` 9/16, `grupal` 3/2, `servicio` 4/5, `cuadrada` 1/1 y `logotipo` 2/1. El placeholder usa 3/2 si es imagen y 16/9 si es vídeo.
+- `placeholder`: caja `--color-placeholder-bg` con icono SVG (`currentColor`) y, si se indican, descripción y dimensiones en `--font-size-small`, todo en `--color-text-on-placeholder`. Sin descripción es decorativo (`aria-hidden`); con ella es `role="img"`. Nunca es interactivo.
+- `imagen`: reserva el espacio con la proporción, aparece con un fundido de `--duration-fast` y, si no hay ruta o falla, se ve el placeholder. Si es ampliable y está cargada, un botón transparente cubre la imagen.
+- `youtube-player`: miniatura local a ancho completo y botón de reproducción circular `--color-secondary` con triángulo `--color-black` (15,59:1), de 44 px como mínimo y creciente con el contenedor. Sin miniatura o con error de carga, fondo `--color-bg-surface`. El enlace «Ver en YouTube» va debajo, a la derecha, en `--color-text-secondary` subrayado.
+- `visor-imagen`: `<dialog>` a pantalla completa con `::backdrop` negro al 85 %, imagen completa con `object-fit: contain`, botones circulares negros de 44 px (cerrar arriba a la derecha, anterior y siguiente centrados) y contador `n / total`, respetando `env(safe-area-inset-*)`. Con una sola imagen no hay navegación.
+- Con `prefers-reduced-motion: reduce` desaparecen las transiciones de estos componentes.

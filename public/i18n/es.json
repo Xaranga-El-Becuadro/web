@@ -8,16 +8,30 @@
     "nosotros": "Nosotros",
     "servicios": "Servicios",
     "galeria": "Galería",
-    "patrocinadores": "Patrocinadores",
-    "contacto": "Contacto"
+    "contratanos": "Contrátanos",
+    "abrirMenu": "Abrir menú",
+    "cerrarMenu": "Cerrar menú",
+    "logoAlt": "Logotipo de Xaranga El Becuadro"
   },
   "idioma": {
     "etiqueta": "Idioma",
     "es": "ES",
-    "ca": "CA"
+    "ca": "VAL",
+    "nombre": { "es": "Castellano", "ca": "Valencià" }
   },
   "placeholder": {
     "imagen": "Imagen pendiente"
+  },
+  "multimedia": {
+    "imagenNoDisponible": "Imagen no disponible",
+    "videoNoDisponible": "Vídeo no disponible",
+    "cerrar": "Cerrar",
+    "anterior": "Imagen anterior",
+    "siguiente": "Imagen siguiente",
+    "ampliar": "Ampliar imagen",
+    "reproducir": "Reproducir vídeo",
+    "verEnYoutube": "Ver en YouTube (se abre en una pestaña nueva)",
+    "errorCarga": "No se ha podido cargar la imagen"
   },
   "inicio": {
     "titulo": "Xaranga El Becuadro",

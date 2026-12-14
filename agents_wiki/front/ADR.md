@@ -87,3 +87,59 @@ description: Decisiones técnicas no obvias de la web y alternativas descartadas
 - **Decisión:** los bordes de los controles usan `--color-border-strong` (5,32:1) y el texto de los placeholders usa `--color-text-on-placeholder` (negro, 5,32:1); `--color-border` solo se usa como separador decorativo.
 - **Alternativas descartadas:** cambiar los colores de la paleta, que decide el usuario; texto blanco en los placeholders, que no pasa AA.
 - **Consecuencias:** cada par nuevo de texto y fondo se comprueba contra la tabla de contraste de [Sistema de diseño](diseno.md).
+
+## ADR-13 · El selector de idioma lleva un nombre accesible fijo y en su propia lengua
+
+- **Contexto:** el selector muestra `ES` y `VAL`, que un lector de pantalla no pronuncia bien, y el nombre accesible debe contener el texto visible (WCAG 2.5.3).
+- **Decisión:** cada botón lleva `aria-label` con el texto visible y el nombre del idioma en su propia lengua (`ES, Castellano`, `VAL, Valencià`) y `lang` propio, con claves `idioma.nombre.*` idénticas en ambos JSON.
+- **Alternativas descartadas:** nombre traducido al idioma activo, porque cambia al conmutar y confunde al lector; solo `Castellano`/`Valencià`, porque no contiene el texto visible `ES`.
+- **Consecuencias:** un idioma nuevo exige su clave `idioma.nombre.<código>`; el test de paridad de claves lo comprueba en los dos ficheros.
+
+## ADR-14 · Una clave ausente en ambos idiomas se muestra vacía y se avisa por consola
+
+- **Contexto:** una clave que falta en `ca` cae a `es`, pero una ausente en ambos mostraba la clave técnica al visitante.
+- **Decisión:** un `MissingTranslationHandler` en `core/idioma/` devuelve `''` y hace `console.warn` con la clave.
+- **Alternativas descartadas:** mostrar la clave, porque enseña texto técnico; un texto genérico fijo, porque oculta el fallo.
+- **Consecuencias:** un texto vacío en pantalla indica una clave sin definir; el aviso en consola la nombra.
+
+## ADR-15 · El responsive se prueba con Playwright en tres navegadores
+
+- **Contexto:** jsdom no calcula layout ni tiene `IntersectionObserver`, y la cabecera debe funcionar sin desbordes en anchos de 320 a 1920 px.
+- **Decisión:** pruebas e2e con `@playwright/test` en Chromium, Firefox y WebKit, en `e2e/`, con `npm run test:e2e` aparte de `npm test`.
+- **Alternativas descartadas:** solo tests de Vitest con jsdom, porque no comprueban layout; un solo navegador, porque no cubre diferencias de WebKit y Firefox.
+- **Consecuencias:** hay que ejecutar `npx playwright install` y la ejecución es más lenta; cada comprobación de ancho nueva va en `e2e/`. El test de foco con Tab se salta en WebKit, que no enfoca enlaces con Tab por defecto.
+
+## ADR-16 · La sección activa se detecta con IntersectionObserver y el menú móvil es un panel desplegable
+
+- **Contexto:** la cabecera fija debe marcar la sección visible sin penalizar el scroll y el menú móvil debe cerrarse de forma predecible.
+- **Decisión:** un `IntersectionObserver` sobre las secciones, descontando la altura de la cabecera, alimenta un signal; el menú móvil es un panel bajo la cabecera, sin overlay ni bloqueo de scroll.
+- **Alternativas descartadas:** eventos `scroll` con `getBoundingClientRect`, por el trabajo continuo en el hilo principal; overlay a pantalla completa, por la lógica extra de scroll y de foco.
+- **Consecuencias:** una sección nueva con enlace se añade a las anclas observadas; el panel cerrado se oculta con `visibility` para sacar sus enlaces del orden de tabulación.
+
+## ADR-17 · Los vídeos se alojan en YouTube y se cargan con facade
+
+- **Contexto:** no se almacenan vídeos locales y un iframe de YouTube conecta con servidores de terceros nada más cargarse.
+- **Decisión:** `youtube-player` muestra una miniatura local y un botón; el iframe de `https://www.youtube-nocookie.com/embed/<id>` se crea solo tras el clic, con el id validado y sin YouTube Data API ni librerías.
+- **Alternativas descartadas:** MP4 locales, por peso y mantenimiento; iframe directo, porque conecta con YouTube antes de interactuar; miniaturas remotas de YouTube, por la misma razón; la IFrame Player API, que carga un script de terceros sin necesidad justificada.
+- **Consecuencias:** los errores internos del vídeo no son detectables y el enlace «Ver en YouTube» es la salida; `youtube-nocookie.com` no garantiza por sí solo el cumplimiento normativo y la revisión de privacidad debe decidir el aviso.
+
+## ADR-18 · Las imágenes usan `<img>` nativo y no NgOptimizedImage
+
+- **Contexto:** las fotos son locales en `public/images/`, sin CDN ni SSR.
+- **Decisión:** `imagen` usa `<img>` con `loading`, `decoding` y `fetchpriority` y reserva el espacio con `aspect-ratio`.
+- **Alternativas descartadas:** `NgOptimizedImage`, porque exige `fill` o ancho y alto fijos y no aporta `srcset` ni preload sin loader ni SSR.
+- **Consecuencias:** si se añade un CDN o SSR, se reconsidera.
+
+## ADR-19 · El visor de imágenes es un `<dialog>` nativo
+
+- **Contexto:** el visor necesita foco, Escape y capa superior, sin librerías.
+- **Decisión:** `visor-imagen` usa `<dialog>` con `showModal()`, navegación circular, bloqueo de scroll sobre `<html>` y foco devuelto al disparador.
+- **Alternativas descartadas:** `div` con `role="dialog"` y gestión manual del foco, y Angular Material o CDK, por complejidad y dependencias.
+- **Consecuencias:** en jsdom `showModal` y `close` se simulan en los tests.
+
+## ADR-20 · Los componentes multimedia traducen sus propios textos de interfaz
+
+- **Contexto:** cerrar, anterior, siguiente, ampliar o reproducir se repetirían en cada feature.
+- **Decisión:** `shared/ui` usa el pipe `translate` con claves `multimedia.*`; los textos de cada feature (alt, título del vídeo) llegan por input.
+- **Alternativas descartadas:** pasar todas las etiquetas por input, porque cada consumidor repetiría los mismos textos.
+- **Consecuencias:** `shared/ui` depende de `ngx-translate`, que es una librería y no una capa del proyecto; las claves se mantienen en los dos JSON.

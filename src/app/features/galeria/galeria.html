@@ -6,13 +6,10 @@
         <li>
           @switch (elemento.tipo) {
             @case ('video') {
-              <app-reproductor-video
-                [origen]="elemento.origen"
-                [titulo]="elemento.claveDescripcion | translate"
-              />
+              <app-youtube-player [titulo]="elemento.claveDescripcion | translate" />
             }
             @default {
-              <app-placeholder [etiqueta]="elemento.claveDescripcion | translate" />
+              <app-imagen [alt]="elemento.claveDescripcion | translate" />
             }
           }
         </li>

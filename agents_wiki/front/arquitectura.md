@@ -1,5 +1,5 @@
 ---
-description: Capas core, shared y features, reglas de dependencias entre ellas y alias de importación
+description: Capas core, shared y features, reglas de dependencias, alias de importación y comportamiento de la cabecera
 ---
 
 # Arquitectura de la web
@@ -10,8 +10,9 @@ description: Capas core, shared y features, reglas de dependencias entre ellas y
 ## Capas
 
 - `core/`: configuración y servicios sin interfaz (`config/`, `idioma/`).
-- `shared/ui/`: componentes genéricos que desconocen el dominio de la xaranga (`placeholder`, `reproductor-video`, `visor-imagen`).
+- `shared/ui/`: componentes genéricos que desconocen el dominio de la xaranga (`placeholder`, `imagen`, `youtube-player` y `visor-imagen`, más `multimedia.model.ts` con `Proporcion`, `PROPORCIONES`, `ImagenVisor` e `idYoutubeValido`). Usan `ngx-translate` para sus textos de interfaz (`multimedia.*`), que es una librería y no una capa del proyecto. Decisiones en ADR-17 a ADR-20 de [ADR.md](ADR.md).
 - `shared/common/`: elementos comunes específicos de esta web (`cabecera`, `pie-pagina`, `selector-idioma`, `boton-whatsapp`).
+- La cabecera (`shared/common/cabecera/`) contiene el selector de idioma, el menú móvil y la detección de la sección activa: marca con `aria-current="location"` el enlace de la sección visible mediante un `IntersectionObserver` sobre las seis anclas (sin eventos de scroll), y lo inicializa con `location.hash`. Solo enlaza Nosotros, Servicios y Galería, más el logo (`#inicio`) y «Contrátanos» (`#contacto`). Decisión en ADR-16 de [ADR.md](ADR.md).
 - `features/`: una carpeta por sección (`inicio`, `nosotros`, `servicio`, `galeria`, `patrocinador`, `contacto`) con sus propios componentes, modelos, datos y servicios.
 
 ## Reglas de dependencias

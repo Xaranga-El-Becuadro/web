@@ -1,19 +1,35 @@
+:host {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--proporcion);
+}
+
 .placeholder {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: var(--space-2);
   width: 100%;
-  aspect-ratio: 4 / 3;
+  height: 100%;
+  padding: var(--space-2);
+  overflow: hidden;
   border-radius: var(--radius-md);
   background-color: var(--color-placeholder-bg);
   color: var(--color-text-on-placeholder);
+  text-align: center;
 
-  &--video {
-    aspect-ratio: 16 / 9;
+  &__icono {
+    flex: none;
+    width: clamp(1.5rem, 25%, 3rem);
+    height: auto;
   }
 
-  &__etiqueta {
-    padding: var(--space-2);
-    text-align: center;
+  &__descripcion {
+    font-size: var(--font-size-small);
+  }
+
+  &__dimensiones {
+    font-size: var(--font-size-small);
   }
 }

@@ -1,0 +1,32 @@
+<div class="imagen">
+  @if (mostrarImagen()) {
+    <img
+      class="imagen__img"
+      [class.imagen__img--cargada]="estado() === 'cargada'"
+      [src]="origen()"
+      [alt]="alt()"
+      [attr.loading]="prioridad() ? 'eager' : 'lazy'"
+      [attr.fetchpriority]="prioridad() ? 'high' : null"
+      decoding="async"
+      [style.object-fit]="ajuste()"
+      (load)="marcar('cargada')"
+      (error)="marcar('error')"
+    />
+    @if (mostrarAmpliar()) {
+      <button
+        type="button"
+        class="imagen__ampliar"
+        [attr.aria-label]="'multimedia.ampliar' | translate"
+        (click)="ampliar.emit()"
+      ></button>
+    }
+  } @else {
+    <app-placeholder
+      tipo="imagen"
+      [proporcion]="proporcion()"
+      [descripcion]="
+        (origen() ? 'multimedia.errorCarga' : 'multimedia.imagenNoDisponible') | translate
+      "
+    />
+  }
+</div>

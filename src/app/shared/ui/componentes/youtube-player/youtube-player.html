@@ -1,0 +1,48 @@
+@if (idValido()) {
+  <div class="youtube-player__marco">
+    @if (urlIframe(); as url) {
+      <iframe
+        #iframe
+        class="youtube-player__iframe"
+        [src]="url"
+        [title]="titulo()"
+        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+        allowfullscreen
+        referrerpolicy="strict-origin-when-cross-origin"
+      ></iframe>
+    } @else {
+      @if (miniatura(); as origen) {
+        @if (!miniaturaFallida()) {
+          <img
+            class="youtube-player__miniatura"
+            [src]="origen"
+            alt=""
+            loading="lazy"
+            decoding="async"
+            (error)="miniaturaFallida.set(true)"
+          />
+        }
+      }
+      <button
+        type="button"
+        class="youtube-player__reproducir"
+        [attr.aria-label]="('multimedia.reproducir' | translate) + ': ' + titulo()"
+        (click)="activar()"
+      >
+        <svg
+          class="youtube-player__icono"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path d="M8 5.5v13l11-6.5z" />
+        </svg>
+      </button>
+    }
+  </div>
+  <a class="youtube-player__enlace" [href]="urlEnlace()" target="_blank" rel="noopener noreferrer">
+    {{ 'multimedia.verEnYoutube' | translate }}
+  </a>
+} @else {
+  <app-placeholder tipo="video" [proporcion]="proporcion()" [descripcion]="titulo()" />
+}

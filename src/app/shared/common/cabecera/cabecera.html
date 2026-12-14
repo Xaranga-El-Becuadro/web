@@ -1,19 +1,69 @@
-<header class="cabecera">
+<header class="cabecera" [class.cabecera--abierta]="menuAbierto()">
   <div class="l-container cabecera__contenido">
-    <a class="cabecera__logo" href="#inicio">{{ 'app.nombre' | translate }}</a>
+    <a class="cabecera__marca" [href]="'#' + anclaInicio" (click)="cerrarMenu()">
+      <span class="cabecera__logo" role="img" [attr.aria-label]="'nav.logoAlt' | translate"></span>
+      <span class="cabecera__nombre">{{ 'app.nombre' | translate }}</span>
+    </a>
 
-    <nav class="cabecera__navegacion" [attr.aria-label]="'nav.etiqueta' | translate">
-      <ul class="cabecera__lista">
-        @for (enlace of enlaces; track enlace.ancla) {
-          <li>
-            <a class="cabecera__enlace" [href]="'#' + enlace.ancla">{{
-              enlace.clave | translate
-            }}</a>
-          </li>
-        }
-      </ul>
-    </nav>
+    <div class="cabecera__panel" [id]="idPanel">
+      <nav class="cabecera__navegacion" [attr.aria-label]="'nav.etiqueta' | translate">
+        <ul class="cabecera__lista">
+          @for (enlace of enlaces; track enlace.ancla) {
+            <li>
+              <a
+                class="cabecera__enlace"
+                [class.cabecera__enlace--activo]="seccionActiva() === enlace.ancla"
+                [href]="'#' + enlace.ancla"
+                [attr.aria-current]="seccionActiva() === enlace.ancla ? 'location' : null"
+                (click)="cerrarMenu()"
+              >
+                {{ enlace.clave | translate }}
+              </a>
+            </li>
+          }
+        </ul>
+      </nav>
 
-    <app-selector-idioma />
+      <a
+        class="c-button c-button--primary cabecera__contratar"
+        [href]="'#' + anclaContacto"
+        (click)="cerrarMenu()"
+      >
+        {{ 'nav.contratanos' | translate }}
+      </a>
+    </div>
+
+    <div class="cabecera__acciones">
+      <app-selector-idioma />
+
+      <button
+        #botonMenu
+        type="button"
+        class="cabecera__menu-boton"
+        [attr.aria-expanded]="menuAbierto()"
+        [attr.aria-controls]="idPanel"
+        [attr.aria-label]="(menuAbierto() ? 'nav.cerrarMenu' : 'nav.abrirMenu') | translate"
+        (click)="alternarMenu()"
+      >
+        <svg
+          class="cabecera__menu-icono"
+          viewBox="0 0 24 24"
+          width="24"
+          height="24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          @if (menuAbierto()) {
+            <path d="M6 6l12 12M18 6L6 18" />
+          } @else {
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          }
+        </svg>
+      </button>
+    </div>
   </div>
 </header>

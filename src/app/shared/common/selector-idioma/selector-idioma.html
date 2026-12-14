@@ -6,6 +6,7 @@
       [class.selector-idioma__opcion--activa]="idioma.actual() === codigo"
       [attr.aria-pressed]="idioma.actual() === codigo"
       [attr.lang]="codigo"
+      [attr.aria-label]="('idioma.' + codigo | translate) + ', ' + ('idioma.nombre.' + codigo | translate)"
       (click)="idioma.cambiar(codigo)"
     >
       {{ 'idioma.' + codigo | translate }}

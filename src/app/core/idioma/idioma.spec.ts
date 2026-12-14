@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideTranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { CLAVE_IDIOMA, Idioma } from './idioma';
 
 describe('Idioma', () => {
@@ -13,6 +13,10 @@ describe('Idioma', () => {
   beforeEach(() => {
     localStorage.clear();
     document.documentElement.lang = '';
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it('usa castellano por defecto y actualiza el atributo lang', () => {
@@ -42,5 +46,50 @@ describe('Idioma', () => {
     localStorage.setItem(CLAVE_IDIOMA, 'fr');
 
     expect(crear().actual()).toBe('es');
+  });
+
+  it('usa castellano si el valor guardado está vacío', () => {
+    localStorage.setItem(CLAVE_IDIOMA, '');
+
+    expect(crear().actual()).toBe('es');
+  });
+
+  it('usa castellano si leer el almacenamiento lanza', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('bloqueado');
+    });
+
+    expect(crear().actual()).toBe('es');
+  });
+
+  it('cambia de idioma aunque guardar en el almacenamiento lance', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('bloqueado');
+    });
+    const idioma = crear();
+
+    expect(() => idioma.cambiar('ca')).not.toThrow();
+    expect(idioma.actual()).toBe('ca');
+  });
+
+  it('deja lang correcto al cambiar a ca y volver a es', () => {
+    const idioma = crear();
+
+    idioma.cambiar('ca');
+    expect(document.documentElement.lang).toBe('ca');
+    idioma.cambiar('es');
+    expect(document.documentElement.lang).toBe('es');
+  });
+
+  it('recurre al castellano para las claves que faltan en valenciano', () => {
+    const idioma = crear();
+    const traductor = TestBed.inject(TranslateService);
+    traductor.setTranslation('es', { a: 'texto es', b: 'solo es' });
+    traductor.setTranslation('ca', { a: 'text ca' });
+
+    idioma.cambiar('ca');
+
+    expect(traductor.instant('a')).toBe('text ca');
+    expect(traductor.instant('b')).toBe('solo es');
   });
 });

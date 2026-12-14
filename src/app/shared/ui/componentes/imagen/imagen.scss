@@ -1,0 +1,51 @@
+:host {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--proporcion);
+}
+
+.imagen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background-color: var(--color-placeholder-bg);
+
+  &__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--ease-standard);
+
+    &--cargada {
+      opacity: 1;
+    }
+  }
+
+  &__ampliar {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-standard);
+
+    &:hover {
+      background-color: color-mix(in srgb, var(--color-white) 10%, transparent);
+    }
+
+    &:focus-visible {
+      outline-offset: calc(-1 * var(--space-1));
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .imagen__img,
+  .imagen__ampliar {
+    transition: none;
+  }
+}
