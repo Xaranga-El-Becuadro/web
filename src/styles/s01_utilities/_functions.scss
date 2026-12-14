@@ -1,0 +1,16 @@
+@use 'sass:map';
+@use 'sass:math';
+@use 'breakpoints';
+
+/// Convierte píxeles a rem.
+@function rem($px, $base: 16) {
+  @return math.div($px, $base) * 1rem;
+}
+
+/// Devuelve el valor de un breakpoint.
+@function breakpoint($name) {
+  @if not map.has-key(breakpoints.$breakpoints, $name) {
+    @error 'Breakpoint desconocido: #{$name}';
+  }
+  @return map.get(breakpoints.$breakpoints, $name);
+}

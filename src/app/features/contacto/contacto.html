@@ -1,0 +1,27 @@
+<section class="contacto l-section l-section--alt" aria-labelledby="contacto-titulo">
+  <div class="l-container">
+    <h2 id="contacto-titulo" class="c-title">{{ 'contacto.titulo' | translate }}</h2>
+
+    <form class="contacto__formulario" [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
+      <div class="contacto__campo">
+        <label for="contacto-nombre">{{ 'contacto.nombre' | translate }}</label>
+        <input
+          id="contacto-nombre"
+          class="c-input"
+          type="text"
+          formControlName="nombre"
+          autocomplete="name"
+        />
+      </div>
+
+      <div class="contacto__campo">
+        <label for="contacto-mensaje">{{ 'contacto.mensaje' | translate }}</label>
+        <textarea id="contacto-mensaje" class="c-textarea" formControlName="mensaje"></textarea>
+      </div>
+
+      <button type="submit" class="c-button c-button--primary">
+        {{ 'contacto.enviar' | translate }}
+      </button>
+    </form>
+  </div>
+</section>

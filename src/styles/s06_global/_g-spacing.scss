@@ -1,0 +1,17 @@
+.g-mt-0 {
+  margin-top: 0;
+}
+
+.g-mb-0 {
+  margin-bottom: 0;
+}
+
+@for $i from 1 through 9 {
+  .g-mt-#{$i} {
+    margin-top: var(--space-#{$i});
+  }
+
+  .g-mb-#{$i} {
+    margin-bottom: var(--space-#{$i});
+  }
+}

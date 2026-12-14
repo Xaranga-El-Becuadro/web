@@ -1,0 +1,13 @@
+.contacto {
+  &__formulario {
+    display: grid;
+    gap: var(--space-4);
+    max-width: 40rem;
+    margin-top: var(--space-5);
+  }
+
+  &__campo {
+    display: grid;
+    gap: var(--space-1);
+  }
+}

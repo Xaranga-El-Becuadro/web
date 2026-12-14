@@ -1,0 +1,12 @@
+export interface RedSocial {
+  readonly id: 'instagram' | 'facebook' | 'youtube' | 'tiktok';
+  /** URL del perfil. Vacía hasta disponer del enlace real. */
+  readonly url: string;
+}
+
+export const REDES_SOCIALES = [
+  { id: 'instagram', url: '' },
+  { id: 'facebook', url: '' },
+  { id: 'youtube', url: '' },
+  { id: 'tiktok', url: '' },
+] as const satisfies readonly RedSocial[];

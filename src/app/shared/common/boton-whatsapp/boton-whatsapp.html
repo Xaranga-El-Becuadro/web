@@ -1,0 +1,9 @@
+<a
+  class="boton-whatsapp c-button c-button--primary"
+  [attr.href]="enlace()"
+  [attr.aria-disabled]="enlace() ? null : 'true'"
+  target="_blank"
+  rel="noopener noreferrer"
+>
+  {{ 'whatsapp.boton' | translate }}
+</a>

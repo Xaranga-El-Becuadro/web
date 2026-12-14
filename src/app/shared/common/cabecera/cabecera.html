@@ -1,0 +1,19 @@
+<header class="cabecera">
+  <div class="l-container cabecera__contenido">
+    <a class="cabecera__logo" href="#inicio">{{ 'app.nombre' | translate }}</a>
+
+    <nav class="cabecera__navegacion" [attr.aria-label]="'nav.etiqueta' | translate">
+      <ul class="cabecera__lista">
+        @for (enlace of enlaces; track enlace.ancla) {
+          <li>
+            <a class="cabecera__enlace" [href]="'#' + enlace.ancla">{{
+              enlace.clave | translate
+            }}</a>
+          </li>
+        }
+      </ul>
+    </nav>
+
+    <app-selector-idioma />
+  </div>
+</header>

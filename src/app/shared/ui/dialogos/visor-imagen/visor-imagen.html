@@ -1,0 +1,6 @@
+<div class="visor-imagen" role="dialog" aria-modal="true" [attr.aria-label]="descripcion()">
+  <button type="button" class="visor-imagen__cerrar" (click)="cerrar.emit()">
+    {{ etiquetaCerrar() }}
+  </button>
+  <img class="visor-imagen__imagen" [src]="origen()" [alt]="descripcion()" />
+</div>

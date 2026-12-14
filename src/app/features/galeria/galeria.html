@@ -1,0 +1,22 @@
+<section class="galeria l-section l-section--alt" aria-labelledby="galeria-titulo">
+  <div class="l-container">
+    <h2 id="galeria-titulo" class="c-title">{{ 'galeria.titulo' | translate }}</h2>
+    <ul class="galeria__lista l-grid l-grid--3">
+      @for (elemento of elementos; track elemento.id) {
+        <li>
+          @switch (elemento.tipo) {
+            @case ('video') {
+              <app-reproductor-video
+                [origen]="elemento.origen"
+                [titulo]="elemento.claveDescripcion | translate"
+              />
+            }
+            @default {
+              <app-placeholder [etiqueta]="elemento.claveDescripcion | translate" />
+            }
+          }
+        </li>
+      }
+    </ul>
+  </div>
+</section>

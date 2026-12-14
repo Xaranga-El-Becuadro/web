@@ -1,0 +1,12 @@
+<section class="patrocinador l-section" aria-labelledby="patrocinadores-titulo">
+  <div class="l-container">
+    <h2 id="patrocinadores-titulo" class="c-title">{{ 'patrocinadores.titulo' | translate }}</h2>
+    <ul class="patrocinador__lista l-grid l-grid--3">
+      @for (patrocinador of patrocinadores; track patrocinador.id) {
+        <li>{{ patrocinador.nombre }}</li>
+      } @empty {
+        <li class="patrocinador__vacio">{{ 'patrocinadores.vacio' | translate }}</li>
+      }
+    </ul>
+  </div>
+</section>

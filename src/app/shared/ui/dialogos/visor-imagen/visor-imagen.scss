@@ -1,0 +1,25 @@
+.visor-imagen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  background-color: rgb(0 0 0 / 85%);
+
+  &__cerrar {
+    align-self: flex-end;
+    padding: var(--space-2) var(--space-4);
+    border: 0;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+  }
+
+  &__imagen {
+    max-height: 80vh;
+    object-fit: contain;
+  }
+}

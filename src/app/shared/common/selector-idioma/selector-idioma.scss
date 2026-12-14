@@ -1,0 +1,20 @@
+.selector-idioma {
+  display: flex;
+  gap: var(--space-1);
+
+  &__opcion {
+    padding: var(--space-1) var(--space-2);
+    border: 2px solid var(--color-text-primary);
+    border-radius: var(--radius-md);
+    background-color: transparent;
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+
+    &--activa {
+      border-color: var(--color-secondary);
+      background-color: var(--color-secondary);
+      color: var(--color-text-inverse);
+    }
+  }
+}

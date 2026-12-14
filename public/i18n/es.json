@@ -1,0 +1,61 @@
+{
+  "app": {
+    "nombre": "Xaranga El Becuadro"
+  },
+  "nav": {
+    "etiqueta": "Navegación principal",
+    "inicio": "Inicio",
+    "nosotros": "Nosotros",
+    "servicios": "Servicios",
+    "galeria": "Galería",
+    "patrocinadores": "Patrocinadores",
+    "contacto": "Contacto"
+  },
+  "idioma": {
+    "etiqueta": "Idioma",
+    "es": "ES",
+    "ca": "CA"
+  },
+  "placeholder": {
+    "imagen": "Imagen pendiente"
+  },
+  "inicio": {
+    "titulo": "Xaranga El Becuadro",
+    "subtitulo": "Contenido provisional de la sección de inicio.",
+    "video": "Vídeo pendiente"
+  },
+  "nosotros": {
+    "titulo": "Nosotros",
+    "texto": "Contenido provisional de la sección Nosotros."
+  },
+  "servicios": {
+    "titulo": "Servicios",
+    "items": {
+      "servicio1": { "titulo": "Servicio 1", "descripcion": "Descripción provisional." },
+      "servicio2": { "titulo": "Servicio 2", "descripcion": "Descripción provisional." },
+      "servicio3": { "titulo": "Servicio 3", "descripcion": "Descripción provisional." }
+    }
+  },
+  "galeria": {
+    "titulo": "Galería",
+    "imagenPendiente": "Imagen pendiente",
+    "videoPendiente": "Vídeo pendiente"
+  },
+  "patrocinadores": {
+    "titulo": "Patrocinadores",
+    "vacio": "Próximamente."
+  },
+  "contacto": {
+    "titulo": "Contacto",
+    "nombre": "Nombre",
+    "mensaje": "Mensaje",
+    "enviar": "Enviar"
+  },
+  "whatsapp": {
+    "boton": "WhatsApp"
+  },
+  "pie": {
+    "derechos": "Todos los derechos reservados.",
+    "volverArriba": "Volver arriba"
+  }
+}

@@ -1,0 +1,8 @@
+.inicio {
+  // Compensa la cabecera fija en la primera sección.
+  padding-top: calc(var(--header-height) + var(--space-6));
+
+  &__texto {
+    margin-block: var(--space-4);
+  }
+}

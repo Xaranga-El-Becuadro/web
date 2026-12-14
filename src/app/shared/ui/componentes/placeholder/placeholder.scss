@@ -1,0 +1,19 @@
+.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-md);
+  background-color: var(--color-placeholder-bg);
+  color: var(--color-text-on-placeholder);
+
+  &--video {
+    aspect-ratio: 16 / 9;
+  }
+
+  &__etiqueta {
+    padding: var(--space-2);
+    text-align: center;
+  }
+}

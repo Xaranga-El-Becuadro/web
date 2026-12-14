@@ -1,0 +1,10 @@
+.boton-whatsapp {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 40;
+
+  &[aria-disabled='true'] {
+    pointer-events: none;
+  }
+}

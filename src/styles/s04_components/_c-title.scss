@@ -1,0 +1,15 @@
+.c-title {
+  color: var(--color-text-primary);
+  font-family: var(--font-family-heading);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-tight);
+  text-transform: uppercase;
+
+  &__accent {
+    color: var(--color-text-accent);
+  }
+
+  &--center {
+    text-align: center;
+  }
+}

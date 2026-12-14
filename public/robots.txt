@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+# TODO: anadir la linea "Sitemap:" cuando se conozca el dominio definitivo.

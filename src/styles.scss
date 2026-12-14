@@ -1,0 +1,7 @@
+// Orden de capas: utilities → vendor → base → components → layouts → global.
+@use 'styles/s01_utilities';
+@use 'styles/s02_vendor';
+@use 'styles/s03_base';
+@use 'styles/s04_components';
+@use 'styles/s05_layouts';
+@use 'styles/s06_global';

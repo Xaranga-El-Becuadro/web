@@ -1,0 +1,14 @@
+<div class="selector-idioma" role="group" [attr.aria-label]="'idioma.etiqueta' | translate">
+  @for (codigo of idioma.disponibles; track codigo) {
+    <button
+      type="button"
+      class="selector-idioma__opcion"
+      [class.selector-idioma__opcion--activa]="idioma.actual() === codigo"
+      [attr.aria-pressed]="idioma.actual() === codigo"
+      [attr.lang]="codigo"
+      (click)="idioma.cambiar(codigo)"
+    >
+      {{ 'idioma.' + codigo | translate }}
+    </button>
+  }
+</div>

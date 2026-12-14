@@ -1,0 +1,11 @@
+.patrocinador {
+  &__lista {
+    margin-top: var(--space-5);
+    padding: 0;
+    list-style: none;
+  }
+
+  &__vacio {
+    color: var(--color-text-secondary);
+  }
+}
