@@ -18,5 +18,5 @@ Esta wiki documenta lo que no se deduce del código. Cómo funciona: [Cómo func
 - [Decisiones de la web](front/ADR.md) — Decisiones técnicas no obvias de la web y alternativas descartadas
 - [Estilos](front/estilos.md) — Arquitectura SCSS en seis capas, convenciones BEM, tokens de diseño, estilos de la cabecera y de los componentes multimedia
 - [Glosario](front/glosario.md) — Términos técnicos propios de la web
-- [Internacionalización](front/i18n.md) — Cómo se traduce la web: idiomas, carga de ficheros, persistencia, atributo lang, selector accesible, claves de navegación y multimedia y traducciones ausentes
-- [Sistema de diseño](front/diseno.md) — Catálogo del sistema de diseño de la web con paleta y contraste, tipografías, espaciado, formas, movimiento, breakpoints, altura de la cabecera, clases BEM y componentes multimedia
+- [Internacionalización](front/i18n.md) — Cómo se traduce la web: idiomas, carga de ficheros, persistencia, atributo lang, selector accesible, claves de navegación, inicio y multimedia y traducciones ausentes
+- [Sistema de diseño](front/diseno.md) — Catálogo del sistema de diseño de la web con paleta y contraste, tipografías, espaciado, formas, movimiento, breakpoints, altura de la cabecera, clases BEM, hero verde de Inicio y componentes multimedia

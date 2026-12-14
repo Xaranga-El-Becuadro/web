@@ -143,3 +143,10 @@ description: Decisiones técnicas no obvias de la web y alternativas descartadas
 - **Decisión:** `shared/ui` usa el pipe `translate` con claves `multimedia.*`; los textos de cada feature (alt, título del vídeo) llegan por input.
 - **Alternativas descartadas:** pasar todas las etiquetas por input, porque cada consumidor repetiría los mismos textos.
 - **Consecuencias:** `shared/ui` depende de `ngx-translate`, que es una librería y no una capa del proyecto; las claves se mantienen en los dos JSON.
+
+## ADR-21 · El hero es una sección verde con decoración SVG local
+
+- **Contexto:** la web es oscura, pero el logotipo es verde con salpicaduras negras y la primera sección debe transmitir esa identidad.
+- **Decisión:** Inicio usa fondo `--color-bg-accent` con texto negro, botón `c-button--on-accent` (amarillo con borde negro) y salpicaduras SVG locales decorativas en `public/images/decoracion/`.
+- **Alternativas descartadas:** fondo oscuro con acento verde, que pierde identidad; fondo raster, por peso y porque no escala; botón amarillo sin borde, por su contraste de 1,2:1 sobre el verde.
+- **Consecuencias:** la sección es una excepción visual al tema oscuro (ADR-11); se comprueba el contraste y la ausencia de scroll horizontal a todos los anchos.

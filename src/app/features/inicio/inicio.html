@@ -1,7 +1,47 @@
-<section class="inicio l-section" aria-labelledby="inicio-titulo">
-  <div class="l-container">
-    <h1 id="inicio-titulo" class="c-title">{{ 'inicio.titulo' | translate }}</h1>
-    <p class="inicio__texto">{{ 'inicio.subtitulo' | translate }}</p>
-    <app-youtube-player [titulo]="'inicio.video' | translate" />
+<section class="inicio" aria-labelledby="inicio-titulo">
+  <img
+    class="inicio__salpicadura inicio__salpicadura--superior"
+    src="/images/decoracion/salpicadura-superior.svg"
+    alt=""
+    aria-hidden="true"
+  />
+  <img
+    class="inicio__salpicadura inicio__salpicadura--inferior"
+    src="/images/decoracion/salpicadura-inferior.svg"
+    alt=""
+    aria-hidden="true"
+  />
+
+  <div class="l-container inicio__contenido">
+    <h1 id="inicio-titulo" class="inicio__titulo">
+      <span class="inicio__linea">XARANGA</span>&ngsp;<span class="inicio__linea">EL BECUADRO</span>
+    </h1>
+
+    <a class="c-button c-button--primary c-button--lg c-button--on-accent" href="#contacto">
+      {{ 'inicio.presupuesto' | translate }}
+      <svg
+        class="c-button__icon"
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M5 12h14M13 6l6 6-6 6" />
+      </svg>
+    </a>
+
+    <div class="inicio__video">
+      <app-youtube-player
+        [videoId]="video.videoId"
+        [miniatura]="video.miniatura"
+        [titulo]="'inicio.videoTitulo' | translate"
+      />
+    </div>
   </div>
 </section>

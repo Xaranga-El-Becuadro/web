@@ -1,8 +1,63 @@
-.inicio {
-  // Compensa la cabecera fija en la primera sección.
-  padding-top: calc(var(--header-height) + var(--space-6));
+@use 's01_utilities' as u;
 
-  &__texto {
-    margin-block: var(--space-4);
+.inicio {
+  position: relative;
+  // Las salpicaduras sobresalen de la sección: se recortan sin crear scroll horizontal.
+  overflow: clip;
+  // Compensa la cabecera fija en la primera sección.
+  padding-block: calc(var(--header-height) + var(--space-6)) var(--space-7);
+  background-color: var(--color-bg-accent);
+  color: var(--color-text-inverse);
+
+  &__salpicadura {
+    position: absolute;
+    z-index: 0;
+    width: clamp(8rem, 25vw, 22rem);
+    height: auto;
+    pointer-events: none;
+
+    &--superior {
+      top: 0;
+      left: 0;
+    }
+
+    &--inferior {
+      right: 0;
+      bottom: 0;
+    }
+  }
+
+  &__contenido {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-6);
+  }
+
+  &__titulo {
+    margin: 0;
+    font-family: var(--font-family-heading);
+    font-size: clamp(2.75rem, 1rem + 9vw, 7.5rem);
+    font-weight: var(--font-weight-regular);
+    line-height: 1;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  &__linea {
+    display: block;
+    white-space: nowrap;
+
+    @media (min-width: u.breakpoint('lg')) {
+      display: inline;
+    }
+  }
+
+  &__video {
+    width: 100%;
+    max-width: 60rem;
+    margin-top: var(--space-7);
   }
 }

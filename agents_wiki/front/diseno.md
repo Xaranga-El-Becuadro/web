@@ -1,10 +1,10 @@
 ---
-description: Catálogo del sistema de diseño de la web con paleta y contraste, tipografías, espaciado, formas, movimiento, breakpoints, altura de la cabecera, clases BEM y componentes multimedia
+description: Catálogo del sistema de diseño de la web con paleta y contraste, tipografías, espaciado, formas, movimiento, breakpoints, altura de la cabecera, clases BEM, hero verde de Inicio y componentes multimedia
 ---
 
 # Sistema de diseño
 
-- La web tiene un único tema oscuro: fondo negro, texto blanco y verde y amarillo como acentos. `color-scheme: dark` hace oscuros también los controles nativos y las barras de scroll.
+- La web tiene un único tema oscuro: fondo negro, texto blanco y verde y amarillo como acentos. `color-scheme: dark` hace oscuros también los controles nativos y las barras de scroll. La única excepción es el hero de Inicio, verde (ver «Hero de Inicio»).
 - Todos los valores de diseño son CSS Custom Properties de `/src/styles/s03_base/_tokens.scss`; los componentes no escriben colores, espaciados ni radios sueltos. La arquitectura de capas está en [estilos](estilos.md).
 
 ## Paleta y contraste
@@ -40,12 +40,20 @@ description: Catálogo del sistema de diseño de la web con paleta y contraste, 
 
 ## Clases
 
-- `c-button`: `__icon`, `--primary` (fondo amarillo, texto negro, resplandor en hover), `--secondary` (negro con borde blanco) y `--lg`. Estados `:hover`, `:active` (baja 1 px), `:focus-visible`, `:disabled` y `[aria-disabled='true']`.
+- `c-button`: `__icon`, `--primary` (fondo amarillo, texto negro, resplandor en hover), `--secondary` (negro con borde blanco), `--on-accent` (para fondos verdes: amarillo con texto y borde negros, hover `--color-secondary-dark` sin resplandor y foco negro de 3 px con separación de 2 px) y `--lg`. Estados `:hover`, `:active` (baja 1 px), `:focus-visible`, `:disabled` y `[aria-disabled='true']`.
 - `c-input`, `c-select` y `c-textarea`: fondo `--color-bg-surface`, borde `--color-border-strong`, `::placeholder` en `--color-text-secondary`, foco con `--color-focus` y resplandor, `--invalid` con `--color-error` y `:disabled`.
 - `c-title`: Anton en mayúsculas, con `__accent` y `--center`.
 - `l-container` (ancho máximo y padding lateral), `l-grid` con `--2` y `--3` desde `md`, y `l-section` con `--alt` (fondo `--color-bg-secondary`) y relleno de `--space-8`, y `--space-9` desde `md`.
 - `g-mt-0` a `g-mt-9` y `g-mb-0` a `g-mb-9`, `g-text-center`, `g-text-bold`, `g-text-accent`, `g-visually-hidden`, `g-hidden` y `g-hidden-md-up`.
 - `placeholder` (componente Angular) usa `--color-placeholder-bg` para imágenes y vídeos que aún no existen.
+
+## Hero de Inicio
+
+- Es una sección con fondo `--color-bg-accent` (verde) y texto `--color-text-inverse` (negro, 15,59:1), excepción al tema oscuro. Decisión en ADR-21 de [ADR.md](ADR.md).
+- El amarillo sobre el verde da solo 1,2:1, por eso el botón usa `c-button--on-accent`: el borde negro da más de 3:1 sobre el verde y el foco amarillo del resto de la web no se vería.
+- Título `h1` en Anton con `clamp(2.75rem, 1rem + 9vw, 7.5rem)`, en dos líneas (`XARANGA` / `EL BECUADRO`) bajo `lg` y en una desde `lg`; la altura es libre, sin `100vh` ni `min-height`.
+- Decoración: dos SVG locales (`/public/images/decoracion/salpicadura-superior.svg` e `-inferior.svg`) como `<img alt="" aria-hidden="true">` en las esquinas superior izquierda e inferior derecha, con `pointer-events: none` y detrás del contenido; la sección recorta lo que sobresale con `overflow: clip` para no crear scroll horizontal. Hoy son manchas grises provisionales; se sustituyen por los definitivos con el mismo nombre, sin tocar código.
+- Vídeo: `youtube-player` con la portada `/public/images/inicio/portada-video.webp` (gris 1280×720 provisional). Mientras no haya id en `inicio.data.ts` se ve el placeholder y no se carga YouTube.
 
 ## Multimedia
 
