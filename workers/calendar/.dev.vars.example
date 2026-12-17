@@ -1,0 +1,11 @@
+# Copia este fichero a `.dev.vars` (ignorado en git) y rellénalo con tus credenciales de pruebas.
+# Los valores de abajo son ficticios: nunca pegues credenciales reales aquí.
+
+# ID del calendario de pruebas compartido con la cuenta de servicio
+GOOGLE_CALENDAR_ID=calendario-de-pruebas@group.calendar.example
+
+# JSON de la cuenta de servicio, en una sola línea (con client_email y private_key)
+GOOGLE_SERVICE_ACCOUNT_JSON={"client_email":"cuenta@proyecto.example","private_key":"CLAVE-PRIVADA-FICTICIA"}
+
+# Solo en local: permite el origen http://localhost:4200
+PERMITIR_LOCALHOST=true

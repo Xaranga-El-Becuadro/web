@@ -1,0 +1,198 @@
+<section class="calendario" [attr.aria-label]="'contacto.calendario.titulo' | translate">
+  <div class="calendario__cabecera">
+    <button
+      type="button"
+      class="calendario__nav"
+      [attr.aria-label]="'contacto.calendario.anterior' | translate"
+      [attr.aria-disabled]="retrocede() ? null : 'true'"
+      (click)="cambiar(-1)"
+    >
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+        <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" />
+      </svg>
+    </button>
+    <h3 class="calendario__mes">
+      {{ 'contacto.calendario.meses.' + claveMes() | translate }} {{ anio() }}
+    </h3>
+    <button
+      type="button"
+      class="calendario__nav"
+      [attr.aria-label]="'contacto.calendario.siguiente' | translate"
+      [attr.aria-disabled]="avanza() ? null : 'true'"
+      (click)="cambiar(1)"
+    >
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+        <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" />
+      </svg>
+    </button>
+  </div>
+
+  <div
+    class="calendario__cuadricula"
+    role="grid"
+    [attr.aria-label]="
+      'contacto.calendario.cuadricula'
+        | translate: { mes: 'contacto.calendario.meses.' + claveMes() | translate, anio: anio() }
+    "
+    [attr.aria-busy]="cargando() ? 'true' : null"
+  >
+    <div class="calendario__fila" role="row">
+      @for (clave of claveDias; track clave) {
+        <div class="calendario__cabecera-dia" role="columnheader">
+          <span aria-hidden="true">{{
+            'contacto.calendario.diasAbreviados.' + clave | translate
+          }}</span>
+          <span class="g-visually-hidden">{{
+            'contacto.calendario.diasSemana.' + clave | translate
+          }}</span>
+        </div>
+      }
+    </div>
+
+    @for (semana of semanas(); track $index) {
+      <div class="calendario__fila" role="row">
+        @for (celda of semana; track $index) {
+          @if (celda) {
+            <div
+              class="calendario__celda"
+              role="gridcell"
+              [attr.aria-selected]="celda.seleccionada ? 'true' : null"
+            >
+              <button
+                type="button"
+                class="calendario__dia"
+                [class]="'calendario__dia--' + celda.estado"
+                [class.calendario__dia--hoy]="celda.esHoy"
+                [class.calendario__dia--seleccionado]="celda.seleccionada"
+                [attr.data-fecha]="celda.fecha"
+                [attr.tabindex]="celda.activa ? 0 : -1"
+                [attr.aria-disabled]="celda.elegible ? null : 'true'"
+                [attr.aria-label]="
+                  (celda.esHoy ? 'contacto.calendario.diaAriaHoy' : 'contacto.calendario.diaAria')
+                    | translate
+                      : {
+                          dia: celda.dia,
+                          delMes: 'contacto.calendario.delMes.' + celda.claveMes | translate,
+                          anio: celda.anio,
+                          estado:
+                            (celda.seleccionada
+                              ? 'contacto.calendario.estados.seleccionado'
+                              : 'contacto.calendario.estados.' + celda.estado
+                            ) | translate,
+                        }
+                "
+                (click)="elegir(celda)"
+                (keydown)="teclear($event, celda)"
+              >
+                <span class="calendario__numero">{{ celda.dia }}</span>
+                <ng-container *ngTemplateOutlet="icono; context: { estado: celda.estado }" />
+              </button>
+            </div>
+          } @else {
+            <div
+              class="calendario__celda calendario__celda--vacia"
+              role="gridcell"
+              aria-hidden="true"
+            ></div>
+          }
+        }
+      </div>
+    }
+  </div>
+
+  <div class="calendario__estado">
+    <p class="calendario__mensaje" aria-live="polite">
+      @if (conError()) {
+        {{ 'contacto.calendario.error' | translate }}
+      } @else if (cargando()) {
+        {{ 'contacto.calendario.cargando' | translate }}
+      } @else {
+        @let r = resumen();
+        @if (r) {
+          @if (r.tipo === 'mes') {
+            {{
+              'contacto.calendario.mesAnunciado'
+                | translate: { mes: r.mes | translate, anio: r.anio }
+            }}
+          } @else {
+            {{
+              'contacto.calendario.resumen.' + r.estado
+                | translate
+                  : {
+                      fecha:
+                        'contacto.calendario.fechaLarga'
+                        | translate
+                          : {
+                              dia: r.dia,
+                              delMes: 'contacto.calendario.delMes.' + r.claveMes | translate,
+                              anio: r.anio,
+                            },
+                    }
+            }}
+          }
+        }
+      }
+    </p>
+    @if (conError()) {
+      <button
+        type="button"
+        class="c-button c-button--secondary calendario__reintentar"
+        (click)="reintentar()"
+      >
+        {{ 'contacto.calendario.reintentar' | translate }}
+      </button>
+    }
+  </div>
+
+  <ul class="calendario__leyenda" [attr.aria-label]="'contacto.calendario.leyenda' | translate">
+    @for (estado of leyenda; track estado) {
+      <li class="calendario__leyenda-item">
+        <span class="calendario__dia" [class]="'calendario__dia--' + estado" aria-hidden="true">
+          @if (estado === 'pasado') {
+            <span>5</span>
+          } @else {
+            <ng-container *ngTemplateOutlet="icono; context: { estado: estado }" />
+          }
+        </span>
+        {{ 'contacto.calendario.estados.' + estado | translate }}
+      </li>
+    }
+  </ul>
+
+  <p class="calendario__aviso">{{ 'contacto.calendario.aviso' | translate }}</p>
+</section>
+
+<ng-template #icono let-estado="estado">
+  <svg
+    class="calendario__icono"
+    viewBox="0 0 24 24"
+    width="16"
+    height="16"
+    aria-hidden="true"
+    focusable="false"
+  >
+    @switch (estado) {
+      @case ('disponible') {
+        <path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="3" />
+      }
+      @case ('parcial') {
+        <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.5" />
+        <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" />
+      }
+      @case ('ocupado') {
+        <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" />
+      }
+      @case ('desconocido') {
+        <path
+          d="M9 9.5a3 3 0 1 1 4.2 2.7c-.8.4-1.2 1-1.2 1.8M12 18h.01"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+        />
+      }
+      @case ('seleccionado') {
+        <circle cx="12" cy="12" r="5" fill="currentColor" />
+      }
+    }
+  </svg>
+</ng-template>

@@ -7,6 +7,14 @@
       <p class="contacto__descripcion">{{ 'contacto.descripcion' | translate }}</p>
     </div>
 
+    <div class="contacto__calendario">
+      @defer (on viewport({ rootMargin: '200px' }); prefetch on idle) {
+        <app-calendario [seleccionada]="fechaSeleccionada()" (elegida)="elegirFecha($event)" />
+      } @placeholder {
+        <div class="contacto__calendario-reserva" aria-hidden="true"></div>
+      }
+    </div>
+
     <form class="contacto__formulario" [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
       <p class="contacto__obligatorios">{{ 'contacto.obligatorios' | translate }}</p>
 

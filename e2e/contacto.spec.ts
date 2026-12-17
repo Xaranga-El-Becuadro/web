@@ -3,8 +3,9 @@ import { expect, test } from '@playwright/test';
 const ANCHOS = [320, 375, 425, 768, 1024, 1440, 1920];
 const CAMPOS = ['nombre', 'tipoEvento', 'fecha', 'localidad', 'hora', 'duracion', 'observaciones'];
 
-// El formulario tiene dos columnas de campos desde `md`; antes, una.
-const columnasCampos = (ancho: number) => (ancho >= 768 ? 2 : 1);
+// Los campos van en dos columnas si caben dos de al menos 15 rem (240 px) con su separación de
+// 24 px (`--space-5`); si no, en una.
+const columnasCampos = (anchoCampos: number) => (anchoCampos >= 2 * 240 + 24 ? 2 : 1);
 
 const rellenarValido = async (page: import('@playwright/test').Page) => {
   await page.locator('#contacto-nombre').fill('Ana');
@@ -30,9 +31,10 @@ for (const ancho of ANCHOS) {
       expect(desborde).toBeLessThanOrEqual(0);
     });
 
-    test(`muestra ${columnasCampos(ancho)} columna(s) de campos en el orden del diseño`, async ({
+    test('muestra los campos en una o dos columnas según el espacio, en el orden del diseño', async ({
       page,
     }) => {
+      const anchoCampos = (await page.locator('.contacto__campos').boundingBox())!.width;
       const cajas = await Promise.all(
         CAMPOS.map(async (campo) => {
           const caja = (await page.locator(`#contacto-${campo}`).boundingBox())!;
@@ -41,19 +43,23 @@ for (const ancho of ANCHOS) {
       );
       const sinObservaciones = cajas.filter((c) => c.campo !== 'observaciones');
 
-      expect(new Set(sinObservaciones.map((c) => c.x)).size).toBe(columnasCampos(ancho));
+      expect(new Set(sinObservaciones.map((c) => c.x)).size).toBe(columnasCampos(anchoCampos));
       const ordenados = [...cajas].sort((a, b) => a.y - b.y || a.x - b.x).map((c) => c.campo);
       expect(ordenados).toEqual(CAMPOS);
     });
 
-    test('desde lg el texto va a la izquierda y el formulario a la derecha', async ({ page }) => {
+    test('desde lg el título va encima y el formulario a la derecha del calendario', async ({
+      page,
+    }) => {
       const titulo = (await page.locator('#contacto h2').boundingBox())!;
+      const calendario = (await page.locator('.contacto__calendario').boundingBox())!;
       const nombre = (await page.locator('#contacto-nombre').boundingBox())!;
 
+      expect(calendario.y).toBeGreaterThan(titulo.y);
       if (ancho >= 1024) {
-        expect(nombre.x).toBeGreaterThan(titulo.x + titulo.width - 1);
+        expect(nombre.x).toBeGreaterThan(calendario.x + calendario.width - 1);
       } else {
-        expect(nombre.y).toBeGreaterThan(titulo.y);
+        expect(nombre.y).toBeGreaterThan(calendario.y + calendario.height - 1);
       }
     });
   });

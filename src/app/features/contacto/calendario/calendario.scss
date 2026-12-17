@@ -1,0 +1,172 @@
+@use 's01_utilities' as u;
+
+.calendario {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+
+  @media (min-width: u.breakpoint('sm')) {
+    padding: var(--space-5);
+  }
+
+  &__cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  &__mes {
+    margin: 0;
+    font-size: var(--font-size-h4);
+    text-align: center;
+  }
+
+  &__nav {
+    display: grid;
+    place-items: center;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    border: 2px solid var(--color-border-strong);
+    border-radius: var(--radius-full);
+    background: none;
+    color: inherit;
+    cursor: pointer;
+
+    &[aria-disabled='true'] {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  }
+
+  &__cuadricula {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  &__fila {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: var(--space-1);
+  }
+
+  &__cabecera-dia {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-bold);
+    text-align: center;
+  }
+
+  // El color de cada estado acompaña a un icono y a un texto accesible, nunca va solo.
+  &__dia {
+    --c: transparent;
+    display: grid;
+    place-items: center;
+    inline-size: 100%;
+    min-block-size: 44px;
+    padding: 0;
+    border: 2px solid var(--c);
+    border-radius: var(--radius-md);
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+
+    &[aria-disabled='true'] {
+      cursor: not-allowed;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--color-focus);
+      outline-offset: 2px;
+    }
+
+    &--hoy {
+      box-shadow:
+        0 0 0 2px var(--color-bg-secondary),
+        0 0 0 4px var(--color-text-primary);
+    }
+
+    &--disponible {
+      --c: var(--color-success);
+    }
+
+    &--parcial {
+      --c: var(--color-warning);
+    }
+
+    &--ocupado {
+      --c: var(--color-error);
+    }
+
+    &--desconocido {
+      --c: var(--color-neutral-300);
+      border-style: dashed;
+    }
+
+    &--pasado {
+      color: var(--color-neutral-500);
+      text-decoration: line-through;
+    }
+
+    &--seleccionado {
+      --c: var(--color-secondary-light);
+      background: var(--color-secondary);
+      color: var(--color-text-inverse);
+    }
+  }
+
+  &__icono {
+    display: block;
+    color: var(--c);
+  }
+
+  &__dia--seleccionado &__icono {
+    color: inherit;
+  }
+
+  &__estado {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    min-block-size: 3em;
+  }
+
+  &__mensaje {
+    flex: 1 1 12rem;
+    margin: 0;
+  }
+
+  &__leyenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--font-size-small);
+  }
+
+  &__leyenda-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  &__leyenda-item &__dia {
+    inline-size: 1.5rem;
+    min-block-size: 1.5rem;
+    cursor: default;
+  }
+
+  &__aviso {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-small);
+  }
+}

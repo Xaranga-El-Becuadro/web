@@ -14,15 +14,15 @@ description: Decisiones técnicas no obvias de la web y alternativas descartadas
 ## ADR-02 · Los datos son archivos TypeScript estáticos
 
 - **Contexto:** la web es pública y de solo lectura; la gestión privada pertenece a otro repositorio.
-- **Decisión:** los datos viven en `*.data.ts` dentro de cada feature, con claves de traducción.
-- **Alternativas descartadas:** backend o base de datos, y servicios HTTP de negocio: complejidad y coste de mantenimiento innecesarios para el contenido actual.
-- **Consecuencias:** cambiar un dato exige una nueva compilación y despliegue. No hay carpeta `api/` ni repositorios.
+- **Decisión:** los datos de negocio (servicios, galería, textos) viven en `*.data.ts` dentro de cada feature, con claves de traducción. La única excepción es la disponibilidad del calendario, que se consulta a un Worker de solo lectura (ADR-35).
+- **Alternativas descartadas:** backend o base de datos y servicios HTTP para el contenido: complejidad y coste de mantenimiento innecesarios para el contenido actual.
+- **Consecuencias:** cambiar un dato exige una nueva compilación y despliegue. No hay carpeta `api/` ni repositorios; el único servicio HTTP de negocio es `features/contacto/servicios/disponibilidad.ts`.
 
 ## ADR-03 · La contratación se hace por WhatsApp sin servidor
 
-- **Contexto:** el objetivo de la web es facilitar la contratación de actuaciones y no hay backend.
+- **Contexto:** el objetivo de la web es facilitar la contratación de actuaciones y la solicitud del visitante no debe pasar por ningún servidor propio.
 - **Decisión:** el formulario genera un enlace `wa.me` con el mensaje codificado, construido en `features/contacto/servicios/whatsapp.ts` y abierto por el visitante al pulsar el botón.
-- **Alternativas descartadas:** envío por correo o formulario con servidor: requieren backend.
+- **Alternativas descartadas:** envío por correo o formulario con servidor: requieren un servidor que reciba los datos del visitante.
 - **Consecuencias:** el presupuesto se cierra por chat. El teléfono se configura en `core/config/contacto.config.ts`; sin un teléfono válido no se abre nada y el formulario avisa.
 
 ## ADR-04 · La internacionalización se resuelve en tiempo de ejecución con ngx-translate
@@ -216,7 +216,7 @@ description: Decisiones técnicas no obvias de la web y alternativas descartadas
 
 ## ADR-32 · El entorno por defecto no se indexa
 
-- **Contexto:** hay dos Workers desde un repositorio y olvidar la configuración de uno no debe indexar el entorno de pruebas.
+- **Contexto:** hay dos Workers que sirven la web desde un repositorio y olvidar la configuración de uno no debe indexar el entorno de pruebas.
 - **Decisión:** `npm run build` genera el entorno de desarrollo (`noindex, nofollow`) y solo `npm run build:prod` genera producción (`index, follow`). `src/index.html` conserva un bloque base con `noindex`.
 - **Alternativas descartadas:** una variable `SEO_ENTORNO` en el panel, porque depende de recordarla; `window.location.hostname`, porque no sirve en el HTML inicial; `index` por defecto, porque indexaría las pruebas por error.
 - **Consecuencias:** el Worker de producción debe usar `build:prod`; `seo:comprobar` y una verificación tras el primer despliegue lo comprueban.
@@ -226,7 +226,7 @@ description: Decisiones técnicas no obvias de la web y alternativas descartadas
 - **Contexto:** desarrollo (`dev`) y producción (`main`) comparten repositorio y deben desplegarse de forma independiente; desarrollo ejecuta un Worker de autenticación y producción no debe heredarlo.
 - **Decisión:** `wrangler.jsonc` define solo el Worker `web` (desarrollo, con `main`, `ASSETS` y `run_worker_first`) y `wrangler.production.jsonc` define solo `web-production` con assets, sin Worker. Ninguno declara `routes` y ambos cierran `workers.dev` y las previsualizaciones; los dominios se conectan en el panel; la cabecera `X-Robots-Tag` va en `_headers`.
 - **Alternativas descartadas:** un solo fichero con `env.production`, porque depende de la herencia de Wrangler; dos proyectos o carpetas, porque duplican código; rutas y dominios declarados en el repositorio, porque un despliegue podría modificar la cuenta; `Disallow: /` en desarrollo, porque impediría leer el `noindex`.
-- **Consecuencias:** producción se despliega con `npx wrangler deploy --config wrangler.production.jsonc`; cada configuración se comprueba con `--dry-run` ([despliegue](despliegue.md)); la redirección de `www` y el HTTPS son manuales.
+- **Consecuencias:** producción se despliega con `npx wrangler deploy --config wrangler.production.jsonc`; cada configuración se comprueba con `--dry-run` ([despliegue](despliegue.md)); la redirección de `www` y el HTTPS son manuales. El tercer Worker (`web-calendar`, ADR-35) sigue la misma regla con su propio fichero en `workers/calendar/`.
 
 ## ADR-34 · Desarrollo se protege con Basic Auth en un Worker, no con Cloudflare Access
 
@@ -234,3 +234,31 @@ description: Decisiones técnicas no obvias de la web y alternativas descartadas
 - **Decisión:** `workers/auth-dev` exige HTTP Basic Authentication (correo y contraseña de los secretos `DEV_AUTH_USERNAME` y `DEV_AUTH_PASSWORD`) antes de servir cualquier recurso; compara en tiempo constante, responde 401 con `WWW-Authenticate`, 503 si faltan secretos y 403 en `http`, y marca las respuestas como `private, no-store`. Producción no la usa.
 - **Alternativas descartadas:** Cloudflare Access, por coste y cuenta; límite de intentos con KV o Durable Objects, por estado y coste; `robots.txt` público y credenciales en el código o en `wrangler.jsonc`.
 - **Consecuencias:** sin secretos, desarrollo queda inaccesible; la contraseña debe tener al menos 20 caracteres y rotarse al salir alguien del equipo; la protección se verifica tras el despliegue.
+
+## ADR-35 · La disponibilidad se sirve desde un tercer Worker de solo lectura
+
+- **Contexto:** los responsables gestionan las actuaciones en Google Calendar y la web, estática, debe mostrar su disponibilidad sin exponer datos ni usar servicios de pago.
+- **Decisión:** un Worker `web-calendar` (rama `main`, `api.xarangaelbecuadro.com`, su propio `wrangler.jsonc` en `workers/calendar/`) consulta `freeBusy` con una cuenta de servicio y expone solo `GET /disponibilidad?mes=AAAA-MM` con fecha y estado. Las credenciales viven solo en Worker Secrets.
+- **Alternativas descartadas:** iframe de Google Calendar, que no permite estados propios, accesibilidad ni privacidad; añadir la API al Worker `web` o `web-production`, que mezclaría la autenticación de desarrollo con una API pública; base de datos o KV, por estado y coste.
+- **Consecuencias:** hay tres Workers y un `push` a `main` dispara dos builds; la web ya no es solo estática y ADR-02 y ADR-03 se acotan a los datos de negocio. Se comprueba con los tests del Worker y con `curl` tras desplegar ([calendario](calendario.md)).
+
+## ADR-36 · El estado de cada día se calcula por huecos y los pendientes se marcan con «Mostrar como»
+
+- **Contexto:** `freeBusy` solo da bloques ocupados, sin título ni estado, y una xaranga puede tener varias actuaciones el mismo día.
+- **Decisión:** actuación mínima de 30 minutos, margen de 60 minutos por lado, franja de todo el día y corte de madrugada a las 06:00 (un fin posterior deja ocupado el día siguiente entero). Estados `disponible`, `parcial` y `ocupado`. Los pendientes del cliente se marcan «Disponible» (no bloquean) y los de la xaranga «Ocupado».
+- **Alternativas descartadas:** un segundo calendario de pendientes, por el secreto y el servicio extra; un estado binario por día, que anuncia libre un día casi lleno; distinguir desplazamientos, porque `freeBusy` no da la localización.
+- **Consecuencias:** la convención depende de que los responsables marquen bien los eventos; el comportamiento de `freeBusy` se comprobó con un calendario de pruebas. Se verifica con los tests de `disponibilidad.spec.ts`.
+
+## ADR-37 · La API pública solo se protege con validación y caché, sin límite de peticiones propio
+
+- **Contexto:** el endpoint es público, CORS no es autenticación y no se pueden contratar servicios.
+- **Decisión:** validar `mes` y su rango, caché de 5 minutos por mes, `503` genérico no cacheado con memoria de 30 segundos tras un error y ningún parámetro de calendario controlado por el cliente.
+- **Alternativas descartadas:** el binding de Rate Limiting y reglas de WAF automatizadas, porque el responsable prefirió no añadirlos; cachear los errores en la caché de 5 minutos, que mantendría el fallo tras recuperarse Google.
+- **Consecuencias:** como mucho 13 meses distintos por ventana y centro de datos llegan a Google; una regla de WAF queda como medida manual opcional. Se comprueba con los tests de caché y validación.
+
+## ADR-38 · El calendario es una tarjeta oscura con iconos por estado y `npm start` usa datos de prueba
+
+- **Contexto:** Contacto tiene fondo verde, donde un «disponible» verde no se distinguiría, y `npm start` no debe necesitar credenciales ni la API.
+- **Decisión:** calendario propio dentro de `features/contacto/`, en una tarjeta oscura con color, icono y texto por estado y accesibilidad de cuadrícula. En `development`, `fileReplacements` sustituye la configuración (sin URL) y `servicios/disponibilidad.origen.ts` por una versión que carga el mock bajo demanda, de modo que el mock no llega al bundle de producción.
+- **Alternativas descartadas:** dibujar sobre el verde, por contraste; un proveedor por entorno en `app.config` o un `import()` del mock desde el servicio, porque dejarían el mock en el bundle de producción; una librería de calendario, por dependencia innecesaria.
+- **Consecuencias:** el estado `desconocido` nunca invalida el formulario; la altura del calendario se reserva con alturas medidas que hay que revisar si cambia el calendario. Se comprueba con los tests del componente y los de Playwright.
