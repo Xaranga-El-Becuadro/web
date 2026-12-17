@@ -13,6 +13,16 @@ npm test -- --watch=false       # pruebas unitarias (Vitest)
 npm run format                  # Prettier
 ```
 
+## Despliegue
+
+Los hooks de despliegue de Cloudflare se actualizan con:
+
+```bash
+curl -X POST "https://api.cloudflare.com/client/v4/workers/builds/deploy_hooks/<ID_DEL_HOOK>"
+```
+
+El `<ID_DEL_HOOK>` es la credencial del hook: no se escribe en el repositorio, se pide al responsable del despliegue.
+
 ## Estructura
 
 - `src/app/core`: configuración e idioma (sin interfaz).
