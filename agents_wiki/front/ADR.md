@@ -206,3 +206,24 @@ description: Decisiones técnicas no obvias de la web y alternativas descartadas
 - **Decisión:** `--color-error-on-accent` (`#8b0000`, 5,90:1 sobre el verde y 10,01:1 sobre blanco) para texto y bordes de error en la sección verde, con icono y prefijo accesible para no depender solo del color; controles `--on-accent` y `c-button--dark`.
 - **Alternativas descartadas:** usar `--color-error` tal cual, por no cumplir AA; texto de error negro sin color, por perder la señal visual.
 - **Consecuencias:** cada par nuevo de texto y fondo se comprueba contra [Sistema de diseño](diseno.md).
+
+## ADR-31 · El HTML inicial con el SEO se genera en la compilación
+
+- **Contexto:** los rastreadores de WhatsApp y redes no ejecutan JavaScript, y la web es una sola página con dos idiomas y sin servidor.
+- **Decisión:** `/scripts/seo/aplicar.ts` escribe en `dist/web/browser` el bloque SEO, `robots.txt`, `sitemap.xml` y `_headers` según el entorno, a partir de `core/config/seo.config.ts` y de `es.json`. `core/seo/seo.ts` solo mantiene título y descripción al cambiar de idioma.
+- **Alternativas descartadas:** metadatos solo desde TypeScript, porque los rastreadores sociales no los ven; `fileReplacements` por entorno, porque obliga a mantener el entorno en dos sitios; SSG, porque añade `@angular/ssr` y adapta ngx-translate sin necesidad inmediata.
+- **Consecuencias:** el HTML inicial solo está en castellano y no hay `hreflang`; `npm run seo:comprobar` verifica cada entorno.
+
+## ADR-32 · El entorno por defecto no se indexa
+
+- **Contexto:** hay dos Workers desde un repositorio y olvidar la configuración de uno no debe indexar el entorno de pruebas.
+- **Decisión:** `npm run build` genera el entorno de desarrollo (`noindex, nofollow`) y solo `npm run build:prod` genera producción (`index, follow`). `src/index.html` conserva un bloque base con `noindex`.
+- **Alternativas descartadas:** una variable `SEO_ENTORNO` en el panel, porque depende de recordarla; `window.location.hostname`, porque no sirve en el HTML inicial; `index` por defecto, porque indexaría las pruebas por error.
+- **Consecuencias:** el Worker de producción debe usar `build:prod`; `seo:comprobar` y una verificación tras el primer despliegue lo comprueban.
+
+## ADR-33 · Dos Workers se despliegan desde un `wrangler.jsonc` con entornos
+
+- **Contexto:** desarrollo (`dev`) y producción (`main`) comparten repositorio y deben desplegarse de forma independiente y sin contenido duplicado.
+- **Decisión:** `wrangler.jsonc` con `name: "web"` y `env.production` (Worker `web-production`); producción cierra `workers.dev` y las previews; sin `routes` (los dominios van en el panel); la cabecera `X-Robots-Tag` sale de `_headers`.
+- **Alternativas descartadas:** dos proyectos o carpetas, porque duplican código; rutas y dominios declarados en el repositorio, porque un despliegue podría modificar la cuenta; `Disallow: /` en desarrollo, porque impediría leer el `noindex`.
+- **Consecuencias:** cada Worker usa sus comandos ([despliegue](despliegue.md)); la redirección de `www`, el HTTPS y Access son manuales.

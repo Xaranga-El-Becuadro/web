@@ -13,10 +13,13 @@ Esta wiki documenta lo que no se deduce del código. Cómo funciona: [Cómo func
 ## Front
 
 - [Arquitectura de la web](front/arquitectura.md) — Capas core, shared y features, reglas de dependencias, alias de importación y comportamiento de la cabecera
-- [Compilar y arrancar](front/compilar-y-arrancar.md) — Comandos para arrancar, compilar, probar (unitarias y e2e) y formatear la web
+- [Compilar y arrancar](front/compilar-y-arrancar.md) — Comandos para arrancar, compilar por entorno, probar (unitarias, SEO y e2e) y formatear la web
 - [Datos](front/datos.md) — Convenciones de modelos, datos estáticos y configuración sin backend
 - [Decisiones de la web](front/ADR.md) — Decisiones técnicas no obvias de la web y alternativas descartadas
+- [Despliegue en Cloudflare](front/despliegue.md) — Los dos Workers de Cloudflare, ramas, comandos, wrangler.jsonc, dominios, redirección de www, HTTPS y Access, con lo automático frente a lo manual
 - [Estilos](front/estilos.md) — Arquitectura SCSS en seis capas, convenciones BEM, tokens de diseño, estilos de la cabecera, de la galería y de los componentes multimedia
 - [Glosario](front/glosario.md) — Términos técnicos propios de la web
-- [Internacionalización](front/i18n.md) — Cómo se traduce la web: idiomas, carga de ficheros, persistencia, atributo lang, selector accesible, claves de navegación, inicio, nosotros, servicios, galería, contacto y multimedia y traducciones ausentes
+- [Internacionalización](front/i18n.md) — Cómo se traduce la web: idiomas, carga de ficheros, persistencia, atributo lang, selector accesible, claves de navegación, inicio, nosotros, servicios, galería, contacto, multimedia y SEO y traducciones ausentes
+- [Search Console](front/search-console.md) — Guía para registrar el dominio en Google Search Console, verificarlo con un TXT en Cloudflare, enviar el sitemap y solicitar la indexación
+- [SEO y metadatos](front/seo.md) — Configuración SEO única, metadatos por idioma, Open Graph y Twitter, JSON-LD, robots, sitemap y cabeceras por entorno, imagen social pendiente, límites del doble idioma y cómo se prueba
 - [Sistema de diseño](front/diseno.md) — Catálogo del sistema de diseño de la web con paleta y contraste, tipografías, espaciado, formas, movimiento, breakpoints, altura de la cabecera, clases BEM, hero verde de Inicio, secciones Nosotros, Servicios, Galería y Contacto y componentes multimedia

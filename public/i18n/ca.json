@@ -2,6 +2,11 @@
   "app": {
     "nombre": "Xaranga El Becuadro"
   },
+  "seo": {
+    "titulo": "Xaranga El Becuadro | Xaranga a València per a festes i esdeveniments",
+    "descripcion": "Som Xaranga El Becuadro, una xaranga de Silla, València. Posem música i diversió a Falles, festes patronals, comiats i esdeveniments. Contacta amb nosaltres!",
+    "imagenAlt": "Xaranga El Becuadro, la xaranga de Silla (València)"
+  },
   "nav": {
     "etiqueta": "Navegació principal",
     "inicio": "Inici",

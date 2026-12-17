@@ -4,10 +4,13 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "build": "ng build",
+    "build": "ng build && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/seo/aplicar.ts --entorno=desarrollo",
+    "build:prod": "ng build && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/seo/aplicar.ts --entorno=produccion",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "test:e2e": "playwright test",
+    "test:seo": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"scripts/seo/*.test.ts\"",
+    "seo:comprobar": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/seo/comprobar.ts",
     "format": "prettier --write \"src/**/*.{ts,html,scss,json}\" \"public/i18n/*.json\"",
     "format:check": "prettier --check \"src/**/*.{ts,html,scss,json}\" \"public/i18n/*.json\""
   },
@@ -32,6 +35,7 @@
     "jsdom": "^28.0.0",
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",
-    "vitest": "^4.0.8"
+    "vitest": "^4.0.8",
+    "wrangler": "^4.175.0"
   }
 }
