@@ -221,9 +221,16 @@ description: Decisiones técnicas no obvias de la web y alternativas descartadas
 - **Alternativas descartadas:** una variable `SEO_ENTORNO` en el panel, porque depende de recordarla; `window.location.hostname`, porque no sirve en el HTML inicial; `index` por defecto, porque indexaría las pruebas por error.
 - **Consecuencias:** el Worker de producción debe usar `build:prod`; `seo:comprobar` y una verificación tras el primer despliegue lo comprueban.
 
-## ADR-33 · Dos Workers se despliegan desde un `wrangler.jsonc` con entornos
+## ADR-33 · Dos Workers se despliegan desde dos ficheros de Wrangler
 
-- **Contexto:** desarrollo (`dev`) y producción (`main`) comparten repositorio y deben desplegarse de forma independiente y sin contenido duplicado.
-- **Decisión:** `wrangler.jsonc` con `name: "web"` y `env.production` (Worker `web-production`); producción cierra `workers.dev` y las previews; sin `routes` (los dominios van en el panel); la cabecera `X-Robots-Tag` sale de `_headers`.
-- **Alternativas descartadas:** dos proyectos o carpetas, porque duplican código; rutas y dominios declarados en el repositorio, porque un despliegue podría modificar la cuenta; `Disallow: /` en desarrollo, porque impediría leer el `noindex`.
-- **Consecuencias:** cada Worker usa sus comandos ([despliegue](despliegue.md)); la redirección de `www`, el HTTPS y Access son manuales.
+- **Contexto:** desarrollo (`dev`) y producción (`main`) comparten repositorio y deben desplegarse de forma independiente; desarrollo ejecuta un Worker de autenticación y producción no debe heredarlo.
+- **Decisión:** `wrangler.jsonc` define solo el Worker `web` (desarrollo, con `main`, `ASSETS` y `run_worker_first`) y `wrangler.production.jsonc` define solo `web-production` con assets, sin Worker. Ninguno declara `routes` y ambos cierran `workers.dev` y las previsualizaciones; los dominios se conectan en el panel; la cabecera `X-Robots-Tag` va en `_headers`.
+- **Alternativas descartadas:** un solo fichero con `env.production`, porque depende de la herencia de Wrangler; dos proyectos o carpetas, porque duplican código; rutas y dominios declarados en el repositorio, porque un despliegue podría modificar la cuenta; `Disallow: /` en desarrollo, porque impediría leer el `noindex`.
+- **Consecuencias:** producción se despliega con `npx wrangler deploy --config wrangler.production.jsonc`; cada configuración se comprueba con `--dry-run` ([despliegue](despliegue.md)); la redirección de `www` y el HTTPS son manuales.
+
+## ADR-34 · Desarrollo se protege con Basic Auth en un Worker, no con Cloudflare Access
+
+- **Contexto:** el entorno de desarrollo es público; Cloudflare Access exige cuenta Zero Trust y puede requerir datos de pago.
+- **Decisión:** `workers/auth-dev` exige HTTP Basic Authentication (correo y contraseña de los secretos `DEV_AUTH_USERNAME` y `DEV_AUTH_PASSWORD`) antes de servir cualquier recurso; compara en tiempo constante, responde 401 con `WWW-Authenticate`, 503 si faltan secretos y 403 en `http`, y marca las respuestas como `private, no-store`. Producción no la usa.
+- **Alternativas descartadas:** Cloudflare Access, por coste y cuenta; límite de intentos con KV o Durable Objects, por estado y coste; `robots.txt` público y credenciales en el código o en `wrangler.jsonc`.
+- **Consecuencias:** sin secretos, desarrollo queda inaccesible; la contraseña debe tener al menos 20 caracteres y rotarse al salir alguien del equipo; la protección se verifica tras el despliegue.

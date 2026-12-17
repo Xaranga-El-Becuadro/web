@@ -17,6 +17,7 @@ description: Configuración SEO única, metadatos por idioma, Open Graph y Twitt
 - `robots.txt` permite todo en ambos entornos y cita el sitemap solo en producción. Desarrollo no usa `Disallow: /`, porque impediría leer el `noindex`.
 - `sitemap.xml` existe solo en producción: URLs absolutas de `paginasIndexables`, sin anclas ni `lastmod`.
 - `_headers`: en desarrollo, `X-Robots-Tag: noindex, nofollow` para todo; en producción, `X-Robots-Tag: noindex` solo para `https://*.workers.dev/*`.
+- En desarrollo, el `noindex` convive con la autenticación: nada se sirve sin credenciales (ni `robots.txt`), y el Worker conserva el `X-Robots-Tag` de `_headers` y lo añade a sus denegaciones ([despliegue](despliegue.md)).
 
 ## Metadatos por idioma
 

@@ -13,10 +13,10 @@ Esta wiki documenta lo que no se deduce del código. Cómo funciona: [Cómo func
 ## Front
 
 - [Arquitectura de la web](front/arquitectura.md) — Capas core, shared y features, reglas de dependencias, alias de importación y comportamiento de la cabecera
-- [Compilar y arrancar](front/compilar-y-arrancar.md) — Comandos para arrancar, compilar por entorno, probar (unitarias, SEO y e2e) y formatear la web
+- [Compilar y arrancar](front/compilar-y-arrancar.md) — Comandos para arrancar, compilar por entorno, probar (unitarias, SEO, Worker y e2e), probar el Worker en local y formatear la web
 - [Datos](front/datos.md) — Convenciones de modelos, datos estáticos y configuración sin backend
 - [Decisiones de la web](front/ADR.md) — Decisiones técnicas no obvias de la web y alternativas descartadas
-- [Despliegue en Cloudflare](front/despliegue.md) — Los dos Workers de Cloudflare, ramas, comandos, wrangler.jsonc, dominios, redirección de www, HTTPS y Access, con lo automático frente a lo manual
+- [Despliegue en Cloudflare](front/despliegue.md) — Los dos Workers de Cloudflare, sus dos ficheros de Wrangler, el Worker de autenticación de desarrollo y sus secretos, ramas, comandos, dominios, HTTPS, y guía manual de secretos, rotación y comprobaciones con curl
 - [Estilos](front/estilos.md) — Arquitectura SCSS en seis capas, convenciones BEM, tokens de diseño, estilos de la cabecera, de la galería y de los componentes multimedia
 - [Glosario](front/glosario.md) — Términos técnicos propios de la web
 - [Internacionalización](front/i18n.md) — Cómo se traduce la web: idiomas, carga de ficheros, persistencia, atributo lang, selector accesible, claves de navegación, inicio, nosotros, servicios, galería, contacto, multimedia y SEO y traducciones ausentes
