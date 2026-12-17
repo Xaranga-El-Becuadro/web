@@ -43,22 +43,22 @@ Que quien herede el proyecto sepa cómo funciona el calendario, cómo desplegarl
 
 ### Parte 2 · Tareas manuales del responsable (no se marcan sin confirmación)
 
-- [ ] **30. (manual) Integrar en `main`**
+- [✅] **30. (manual) Integrar en `main`**
   - Archivos: ninguno.
   - Cambio: cuando se aprueben las fases, integrar la rama en `dev` y después `dev` en `main` por el flujo habitual del equipo (pull request o `/do-git-flow`), porque `web-calendar` construye desde `main`.
   - Verificación: `git ls-tree -r main --name-only | grep calendar` muestra `workers/calendar/`.
 
-- [ ] **31. (manual) Crear y configurar el Worker `web-calendar`**
+- [✅] **31. (manual) Crear y configurar el Worker `web-calendar`**
   - Archivos: ninguno.
   - Cambio: en Cloudflare, nuevo Worker conectado al repositorio, rama `main`, comando de deploy `npx wrangler deploy --config workers/calendar/wrangler.jsonc`, sin build; confirmar que los builds de `web` y `web-production` no cambian.
   - Verificación: un push a `main` dispara `web-production` y `web-calendar`; uno a `dev`, solo `web`.
 
-- [ ] **32. (manual) Secretos reales**
+- [✅] **32. (manual) Secretos reales**
   - Archivos: ninguno.
   - Cambio: crear `GOOGLE_CALENDAR_ID` y `GOOGLE_SERVICE_ACCOUNT_JSON` como secretos del Worker (panel o `npx wrangler secret put …`), nunca en el chat ni en el repositorio; el calendario real en zona Europe/Madrid y compartido con la cuenta de servicio.
   - Verificación: `npx wrangler secret list --config workers/calendar/wrangler.jsonc` muestra los dos nombres.
 
-- [ ] **33. (manual) Dominio y comprobaciones**
+- [✅] **33. (manual) Dominio y comprobaciones**
   - Archivos: ninguno.
   - Cambio: conectar `api.xarangaelbecuadro.com` al Worker; comprobar HTTPS, desactivados `workers.dev` y previsualizaciones; con `curl`: `200` con el origen de producción y de dev, sin `Access-Control-Allow-Origin` con otro origen, `400` fuera de rango, cabeceras de caché y que una segunda petición se sirve de la caché; ver el calendario en `https://xarangaelbecuadro.com` y `https://dev.xarangaelbecuadro.com`.
   - Verificación: todos los resultados se anotan en el chat; si la caché no actúa, se replantea en una sesión de plan.
