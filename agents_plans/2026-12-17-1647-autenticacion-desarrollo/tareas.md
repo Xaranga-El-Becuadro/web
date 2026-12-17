@@ -68,7 +68,7 @@ Dejar `dev.xarangaelbecuadro.com` accesible solo con correo y contraseña, con c
   - Cambio: crear `DEV_AUTH_USERNAME` (correo del equipo) y `DEV_AUTH_PASSWORD` (al menos 20 caracteres, generada con un gestor) como **secretos de ejecución** del Worker `web`: panel → Workers y Pages → `web` → Settings → Variables and Secrets → Add → tipo *Secret*; o `npx wrangler secret put DEV_AUTH_USERNAME` y `npx wrangler secret put DEV_AUTH_PASSWORD` (pide el valor por consola). No usar variables de compilación, que no llegan al Worker. No se pega ninguna credencial en el chat ni en el repositorio.
   - Verificación: los dos secretos aparecen en el panel como valores cifrados; `npx wrangler secret list` los muestra.
 
-- [ ] **8. (manual) Ajustar los comandos y los dominios**
+- [✅] **8. (manual) Ajustar los comandos y los dominios**
   - Archivos: panel de Cloudflare.
   - Cambio: `web` sigue con build `npm run build` y deploy `npx wrangler deploy`; `web-production` pasa a deploy `npx wrangler deploy --config wrangler.production.jsonc` (actualiza la tarea 13 del plan SEO, aún pendiente); comprobar que `workers.dev` y las URLs de previsualización de ambos Workers quedan desactivadas tras el despliegue; activar «Always Use HTTPS» para la zona.
   - Verificación: el panel de cada Worker no muestra dominio `workers.dev` activo y `http://dev.xarangaelbecuadro.com` redirige a `https`.
