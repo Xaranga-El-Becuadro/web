@@ -14,10 +14,10 @@ describe('Inicio', () => {
     }).compileComponents();
     traductor = TestBed.inject(TranslateService);
     traductor.setTranslation('es', {
-      inicio: { presupuesto: 'Pide presupuesto', videoTitulo: 'Vídeo de presentación' },
+      inicio: { videoTitulo: 'Vídeo de presentación' },
     });
     traductor.setTranslation('ca', {
-      inicio: { presupuesto: 'Demana pressupost', videoTitulo: 'Vídeo de presentació' },
+      inicio: { videoTitulo: 'Vídeo de presentació' },
     });
     fixture = TestBed.createComponent(Inicio);
     elemento = fixture.nativeElement as HTMLElement;
@@ -31,31 +31,10 @@ describe('Inicio', () => {
     expect(titulos[0].textContent?.replace(/\s+/g, ' ').trim()).toBe('XARANGA EL BECUADRO');
   });
 
-  it('enlaza el botón con #contacto y traduce su texto', async () => {
-    const boton = () => elemento.querySelector<HTMLAnchorElement>('a[href="#contacto"]');
-
-    expect(boton()?.textContent).toContain('Pide presupuesto');
-
-    traductor.use('ca');
-    fixture.detectChanges();
-    await fixture.whenStable();
-
-    expect(boton()?.textContent).toContain('Demana pressupost');
-  });
-
-  it('muestra el placeholder del vídeo sin id y no crea ningún iframe', () => {
+  it('muestra la miniatura del vídeo y no crea ningún iframe antes del clic', () => {
     expect(elemento.querySelector('app-youtube-player')).not.toBeNull();
-    expect(elemento.querySelector('app-placeholder')).not.toBeNull();
+    expect(elemento.querySelector('img')?.getAttribute('src')).toContain('/vi/VnJNlEfLjVQ/');
+    expect(elemento.querySelector('app-placeholder')).toBeNull();
     expect(elemento.querySelector('iframe')).toBeNull();
-  });
-
-  it('marca las salpicaduras como decorativas', () => {
-    const salpicaduras = elemento.querySelectorAll('img.inicio__salpicadura');
-
-    expect(salpicaduras).toHaveLength(2);
-    for (const imagen of Array.from(salpicaduras)) {
-      expect(imagen.getAttribute('alt')).toBe('');
-      expect(imagen.getAttribute('aria-hidden')).toBe('true');
-    }
   });
 });

@@ -5,6 +5,9 @@
   (cancel)="alCancelar($event)"
   (close)="cerrar()"
   (click)="alPulsar($event)"
+  (pointerdown)="alIniciarToque($event)"
+  (pointerup)="alTerminarToque($event)"
+  (pointercancel)="alCancelarToque()"
 >
   @if (imagenActual(); as imagen) {
     <img class="visor-imagen__imagen" [src]="imagen.origen" [alt]="imagen.alt" />

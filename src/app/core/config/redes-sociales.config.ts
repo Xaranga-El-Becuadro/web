@@ -5,7 +5,7 @@ export interface RedSocial {
 }
 
 export const REDES_SOCIALES = [
-  { id: 'instagram', url: '' },
+  { id: 'instagram', url: 'https://www.instagram.com/xarangaelbecuadro/' },
   { id: 'facebook', url: '' },
   { id: 'youtube', url: '' },
   { id: 'tiktok', url: '' },

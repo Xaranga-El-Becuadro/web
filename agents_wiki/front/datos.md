@@ -12,14 +12,22 @@ description: Convenciones de modelos, datos estáticos y configuración sin back
 
 ## Multimedia
 
-- Las fotos y miniaturas son archivos locales en `/public/images/`; los vídeos no se almacenan: se guardan como id de YouTube de 11 caracteres, que valida `idYoutubeValido` en `/src/app/shared/ui/multimedia.model.ts`. Un dato `null` hace que el componente muestre su placeholder.
+- Las fotos son archivos locales en `/public/images/`. Los vídeos no se almacenan: se guardan como id de YouTube de 11 caracteres, que valida `idYoutubeValido` en `/src/app/shared/ui/multimedia.model.ts`; en `galeria.data.ts`, `idYoutube` de un vídeo es ese id. La miniatura de un vídeo no se guarda: `youtube-player` la pide a YouTube a partir del id.
+- `galeria.model.ts` define `ElementoGaleria` como unión discriminada por `tipo` (`ImagenGaleria` con `ruta` opcional y `claveAlt`, `VideoGaleria` con `idYoutube` opcional y `claveTitulo`); `galeria.data.ts` exporta `ELEMENTOS_GALERIA` con cuatro fotos sin `ruta` y cuatro vídeos alternados (uno con `idYoutube` real, `video-cullera-2`, y tres sin él, provisionales), y el orden del array es el de la web. Activar una foto es añadir su `ruta` (`images/galeria/actuacion-0N.webp`) y un vídeo, su `idYoutube`. Decisión en ADR-25 de [ADR.md](ADR.md).
+- `core/config/servicios.config.ts` exporta `Servicio`, `SERVICIOS` (con `claveNombre`, `claveDescripcion`, `claveAlt` e `imagen` opcional) y `ServicioId`; `servicio.data.ts` solo exporta `ESTILOS_MUSICALES`. Un servicio sin `imagen` muestra el placeholder; las seis fotos provisionales son `.jpg` en `/public/images/servicios/` y se sustituyen cambiando solo `imagen`.
+- Un dato `null` hace que el componente muestre su placeholder. Hoy lo hacen las cuatro fotos de la galería (sin `ruta`) y tres de sus vídeos (sin `idYoutube`).
 - El visor de imágenes recibe una colección de `ImagenVisor` (`origen` y `alt`), definida en ese mismo fichero.
+
+## Contacto
+
+- `contacto.model.ts` define `SolicitudContacto` (`nombre`, `tipoEvento`, `fecha` como `AAAA-MM-DD`, `localidad`, `hora` como `HH:mm` o vacía, `duracion` y `observaciones`), `TipoEventoId` (id de servicio u `otros`) y `DuracionId`.
+- `contacto.data.ts` exporta `DURACIONES`, `TIPOS_EVENTO` (derivado de `SERVICIOS` más «Otros», sin duplicar la lista), `LIMITES` y `ORDEN_CAMPOS`. La fecha se trata como cadena para evitar desfases UTC (ADR-29 de [ADR.md](ADR.md)).
 
 ## Configuración
 
-- `/src/app/core/config/contacto.config.ts`: teléfono de WhatsApp y correo.
-- `/src/app/core/config/redes-sociales.config.ts`: enlaces a redes sociales.
-- Ambos están vacíos hasta disponer de los datos reales. Con el teléfono vacío el botón de WhatsApp se muestra deshabilitado.
+- `/src/app/core/config/contacto.config.ts`: teléfono de WhatsApp y correo, y el token `TELEFONO_WHATSAPP` que lee el formulario.
+- `/src/app/core/config/redes-sociales.config.ts`: enlaces a redes sociales. Solo Instagram tiene URL (el perfil `xarangaelbecuadro`); Facebook, YouTube y TikTok siguen vacías.
+- Los datos que faltan están vacíos hasta disponer de los reales. Con el teléfono vacío el botón de WhatsApp se muestra deshabilitado y el formulario de Contacto avisa en vez de abrir WhatsApp.
 
 ## Qué no inventar
 

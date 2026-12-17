@@ -7,8 +7,8 @@ Esta wiki documenta lo que no se deduce del código. Cómo funciona: [Cómo func
 ## Dominio
 
 - [Contratación](dominio/contratacion.md) — Proceso de contratación de una actuación mediante formulario y WhatsApp, y datos que se piden
-- [Nosotros](dominio/nosotros.md) — Historia y presentación de la agrupación, pendiente de recibir del usuario
-- [Servicios](dominio/servicios.md) — Tipos de evento para los que se contrata la xaranga y estado de los estilos musicales
+- [Nosotros](dominio/nosotros.md) — Presentación definitiva de la agrupación: grupo de jóvenes amigos de Silla y mensaje de la sección y foto de grupo
+- [Servicios](dominio/servicios.md) — Los seis servicios que presenta la web, los estilos musicales propuestos y qué queda pendiente de confirmar
 
 ## Front
 
@@ -16,7 +16,7 @@ Esta wiki documenta lo que no se deduce del código. Cómo funciona: [Cómo func
 - [Compilar y arrancar](front/compilar-y-arrancar.md) — Comandos para arrancar, compilar, probar (unitarias y e2e) y formatear la web
 - [Datos](front/datos.md) — Convenciones de modelos, datos estáticos y configuración sin backend
 - [Decisiones de la web](front/ADR.md) — Decisiones técnicas no obvias de la web y alternativas descartadas
-- [Estilos](front/estilos.md) — Arquitectura SCSS en seis capas, convenciones BEM, tokens de diseño, estilos de la cabecera y de los componentes multimedia
+- [Estilos](front/estilos.md) — Arquitectura SCSS en seis capas, convenciones BEM, tokens de diseño, estilos de la cabecera, de la galería y de los componentes multimedia
 - [Glosario](front/glosario.md) — Términos técnicos propios de la web
-- [Internacionalización](front/i18n.md) — Cómo se traduce la web: idiomas, carga de ficheros, persistencia, atributo lang, selector accesible, claves de navegación, inicio y multimedia y traducciones ausentes
-- [Sistema de diseño](front/diseno.md) — Catálogo del sistema de diseño de la web con paleta y contraste, tipografías, espaciado, formas, movimiento, breakpoints, altura de la cabecera, clases BEM, hero verde de Inicio y componentes multimedia
+- [Internacionalización](front/i18n.md) — Cómo se traduce la web: idiomas, carga de ficheros, persistencia, atributo lang, selector accesible, claves de navegación, inicio, nosotros, servicios, galería, contacto y multimedia y traducciones ausentes
+- [Sistema de diseño](front/diseno.md) — Catálogo del sistema de diseño de la web con paleta y contraste, tipografías, espaciado, formas, movimiento, breakpoints, altura de la cabecera, clases BEM, hero verde de Inicio, secciones Nosotros, Servicios, Galería y Contacto y componentes multimedia

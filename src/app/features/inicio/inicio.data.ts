@@ -1,5 +1,5 @@
-// Vídeo provisional: sin id no hay reproducción; el id real lo aporta el usuario.
-export const VIDEO_INICIO: { readonly videoId: string | null; readonly miniatura: string } = {
-  videoId: null,
-  miniatura: '/images/inicio/portada-video.webp',
+// Id del vídeo de YouTube del hero.
+// La miniatura se toma del propio vídeo de YouTube.
+export const VIDEO_INICIO: { readonly videoId: string | null } = {
+  videoId: 'VnJNlEfLjVQ',
 };

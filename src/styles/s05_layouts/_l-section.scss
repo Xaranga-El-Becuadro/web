@@ -10,4 +10,9 @@
   &--alt {
     background-color: var(--color-bg-secondary);
   }
+
+  &--accent {
+    background-color: var(--color-bg-accent);
+    color: var(--color-text-inverse);
+  }
 }

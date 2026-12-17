@@ -1,20 +1,11 @@
-import { Servicio } from './servicio.model';
+import { EstiloMusical } from './servicio.model';
 
-// Contenido provisional: los tipos de evento y estilos definitivos están pendientes de definir.
-export const SERVICIOS = [
-  {
-    id: 'servicio-1',
-    claveTitulo: 'servicios.items.servicio1.titulo',
-    claveDescripcion: 'servicios.items.servicio1.descripcion',
-  },
-  {
-    id: 'servicio-2',
-    claveTitulo: 'servicios.items.servicio2.titulo',
-    claveDescripcion: 'servicios.items.servicio2.descripcion',
-  },
-  {
-    id: 'servicio-3',
-    claveTitulo: 'servicios.items.servicio3.titulo',
-    claveDescripcion: 'servicios.items.servicio3.descripcion',
-  },
-] as const satisfies readonly Servicio[];
+// Contenido pendiente de validar: estilos musicales.
+export const ESTILOS_MUSICALES = [
+  { id: 'pop', clave: 'servicios.estilos.items.pop' },
+  { id: 'rock', clave: 'servicios.estilos.items.rock' },
+  { id: 'reggaeton', clave: 'servicios.estilos.items.reggaeton' },
+  { id: 'pasodobles', clave: 'servicios.estilos.items.pasodobles' },
+  { id: 'tradicional', clave: 'servicios.estilos.items.tradicional' },
+  { id: 'exitos', clave: 'servicios.estilos.items.exitos' },
+] as const satisfies readonly EstiloMusical[];

@@ -9,6 +9,7 @@
   border: 0;
   background: transparent;
   color: var(--color-white);
+  touch-action: pan-y;
 
   &[open] {
     display: flex;

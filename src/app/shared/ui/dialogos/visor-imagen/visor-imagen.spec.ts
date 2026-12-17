@@ -291,4 +291,124 @@ describe('VisorImagen', () => {
     expect(HTMLDialogElement.prototype.showModal).toHaveBeenCalledTimes(1);
     expect(imagen()?.getAttribute('alt')).toBe('Foto A');
   });
+
+  describe('deslizamiento', () => {
+    const deslizar = async (dx: number, dy = 0) => {
+      const base = { pointerId: 1, isPrimary: true, bubbles: true };
+      dialogo().dispatchEvent(
+        new PointerEvent('pointerdown', { ...base, clientX: 200, clientY: 200 }),
+      );
+      dialogo().dispatchEvent(
+        new PointerEvent('pointerup', { ...base, clientX: 200 + dx, clientY: 200 + dy }),
+      );
+      await fixture.whenStable();
+    };
+
+    it('deslizar a la izquierda pasa a la siguiente y a la derecha a la anterior, de forma circular', async () => {
+      await poner({ imagenes: IMAGENES });
+      await abrir();
+
+      await deslizar(-80);
+
+      expect(imagen()?.getAttribute('alt')).toBe('Foto B');
+
+      await deslizar(80);
+      await deslizar(80);
+
+      expect(imagen()?.getAttribute('alt')).toBe('Foto C');
+    });
+
+    it('el umbral es de 50 px: 50 cambia de imagen y 49 no', async () => {
+      await poner({ imagenes: IMAGENES });
+      await abrir();
+
+      await deslizar(-49);
+
+      expect(imagen()?.getAttribute('alt')).toBe('Foto A');
+
+      await deslizar(-50);
+
+      expect(imagen()?.getAttribute('alt')).toBe('Foto B');
+    });
+
+    it('un deslizamiento vertical o diagonal con |dx| ≤ |dy| no cambia de imagen', async () => {
+      await poner({ imagenes: IMAGENES });
+      await abrir();
+
+      await deslizar(-120, 150);
+      await deslizar(-100, 100);
+
+      expect(imagen()?.getAttribute('alt')).toBe('Foto A');
+    });
+
+    it('con una sola imagen no actúa ni se traga el clic siguiente en el fondo', async () => {
+      let emitido = 0;
+      fixture.componentInstance.cerrado.subscribe(() => emitido++);
+      await poner({ imagenes: [IMAGENES[0]] });
+      await abrir();
+
+      await deslizar(-100);
+      dialogo().click();
+
+      expect(imagen()?.getAttribute('alt')).toBe('Foto A');
+      expect(emitido).toBe(1);
+    });
+
+    it('un toque de un puntero no primario no inicia un deslizamiento', async () => {
+      await poner({ imagenes: IMAGENES });
+      await abrir();
+
+      dialogo().dispatchEvent(
+        new PointerEvent('pointerdown', {
+          pointerId: 2,
+          isPrimary: false,
+          clientX: 200,
+          clientY: 200,
+        }),
+      );
+      dialogo().dispatchEvent(
+        new PointerEvent('pointerup', { pointerId: 2, isPrimary: false, clientX: 0, clientY: 200 }),
+      );
+      await fixture.whenStable();
+
+      expect(imagen()?.getAttribute('alt')).toBe('Foto A');
+    });
+
+    it('no cierra el visor y el clic posterior en el fondo no se interpreta como cierre', async () => {
+      let emitido = 0;
+      fixture.componentInstance.cerrado.subscribe(() => emitido++);
+      await poner({ imagenes: IMAGENES });
+      await abrir();
+
+      await deslizar(-80);
+      dialogo().click();
+
+      expect(emitido).toBe(0);
+
+      dialogo().click();
+
+      expect(emitido).toBe(1);
+    });
+
+    it('un toque cancelado no deja un deslizamiento pendiente', async () => {
+      await poner({ imagenes: IMAGENES });
+      await abrir();
+
+      dialogo().dispatchEvent(
+        new PointerEvent('pointerdown', {
+          pointerId: 1,
+          isPrimary: true,
+          clientX: 200,
+          clientY: 200,
+        }),
+      );
+      dialogo().dispatchEvent(new PointerEvent('pointercancel', { pointerId: 1 }));
+      dialogo().dispatchEvent(
+        new PointerEvent('pointerup', { pointerId: 1, isPrimary: true, clientX: 0, clientY: 200 }),
+      );
+      await fixture.whenStable();
+
+      expect(imagen()?.getAttribute('alt')).toBe('Foto A');
+    });
+  });
 });

@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideTranslateService } from '@ngx-translate/core';
+import { CONTACTO_CONFIG } from '@core/config/contacto.config';
 import { BotonWhatsapp } from './boton-whatsapp';
 
 describe('BotonWhatsapp', () => {
@@ -14,11 +15,11 @@ describe('BotonWhatsapp', () => {
     await fixture.whenStable();
   });
 
-  it('se renderiza deshabilitado mientras no haya teléfono configurado', () => {
+  it('enlaza al WhatsApp configurado en una pestaña nueva y no está deshabilitado', () => {
     const enlace = (fixture.nativeElement as HTMLElement).querySelector('a');
 
-    expect(enlace).not.toBeNull();
-    expect(enlace?.getAttribute('aria-disabled')).toBe('true');
-    expect(enlace?.hasAttribute('href')).toBe(false);
+    expect(enlace?.getAttribute('href')).toBe(`https://wa.me/${CONTACTO_CONFIG.telefonoWhatsapp}`);
+    expect(enlace?.hasAttribute('aria-disabled')).toBe(false);
+    expect(enlace?.getAttribute('target')).toBe('_blank');
   });
 });

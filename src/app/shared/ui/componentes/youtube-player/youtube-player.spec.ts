@@ -83,10 +83,10 @@ describe('YoutubePlayer', () => {
       );
     });
 
-    it('sin miniatura mantiene el botón sobre un fondo provisional', async () => {
+    it('sin miniatura indicada usa la del propio vídeo de YouTube', async () => {
       await poner({ miniatura: null });
 
-      expect(miniatura()).toBeNull();
+      expect(miniatura()?.getAttribute('src')).toBe(`https://i.ytimg.com/vi/${ID}/hqdefault.jpg`);
       expect(boton()).not.toBeNull();
     });
 
@@ -170,8 +170,8 @@ describe('YoutubePlayer', () => {
     expect(anfitrion().style.getPropertyValue('--proporcion')).toBe('9/16');
   });
 
-  it('no menciona ningún dominio de miniaturas remotas', async () => {
-    await poner({ videoId: ID });
+  it('sin id válido no pide ninguna miniatura remota', async () => {
+    await poner({ videoId: null });
 
     expect(anfitrion().innerHTML).not.toContain('ytimg.com');
   });

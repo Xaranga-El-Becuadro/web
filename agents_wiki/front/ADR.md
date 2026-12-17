@@ -6,7 +6,7 @@ description: Decisiones técnicas no obvias de la web y alternativas descartadas
 
 ## ADR-01 · La navegación usa anclas HTML sin Angular Router
 
-- **Contexto:** la web es una sola página con seis secciones y no necesita URL propias por sección.
+- **Contexto:** la web es una sola página con cinco secciones y no necesita URL propias por sección.
 - **Decisión:** la cabecera enlaza con `#inicio`, `#nosotros`, etc. y el scroll suave se hace con CSS.
 - **Alternativas descartadas:** Angular Router con rutas por sección: añade configuración y dependencias sin aportar nada a una página única.
 - **Consecuencias:** no existen `app.routes.ts` ni `RouterOutlet`. Cada sección de `app.html` debe llevar su `id`, y `scroll-padding-top` evita que la cabecera fija tape el destino.
@@ -21,9 +21,9 @@ description: Decisiones técnicas no obvias de la web y alternativas descartadas
 ## ADR-03 · La contratación se hace por WhatsApp sin servidor
 
 - **Contexto:** el objetivo de la web es facilitar la contratación de actuaciones y no hay backend.
-- **Decisión:** el formulario genera un enlace `wa.me` con el mensaje codificado, construido en `features/contacto/servicios/whatsapp.ts`.
+- **Decisión:** el formulario genera un enlace `wa.me` con el mensaje codificado, construido en `features/contacto/servicios/whatsapp.ts` y abierto por el visitante al pulsar el botón.
 - **Alternativas descartadas:** envío por correo o formulario con servidor: requieren backend.
-- **Consecuencias:** el presupuesto se cierra por chat. El teléfono se configura en `core/config/contacto.config.ts`.
+- **Consecuencias:** el presupuesto se cierra por chat. El teléfono se configura en `core/config/contacto.config.ts`; sin un teléfono válido no se abre nada y el formulario avisa.
 
 ## ADR-04 · La internacionalización se resuelve en tiempo de ejecución con ngx-translate
 
@@ -119,9 +119,9 @@ description: Decisiones técnicas no obvias de la web y alternativas descartadas
 ## ADR-17 · Los vídeos se alojan en YouTube y se cargan con facade
 
 - **Contexto:** no se almacenan vídeos locales y un iframe de YouTube conecta con servidores de terceros nada más cargarse.
-- **Decisión:** `youtube-player` muestra una miniatura local y un botón; el iframe de `https://www.youtube-nocookie.com/embed/<id>` se crea solo tras el clic, con el id validado y sin YouTube Data API ni librerías.
-- **Alternativas descartadas:** MP4 locales, por peso y mantenimiento; iframe directo, porque conecta con YouTube antes de interactuar; miniaturas remotas de YouTube, por la misma razón; la IFrame Player API, que carga un script de terceros sin necesidad justificada.
-- **Consecuencias:** los errores internos del vídeo no son detectables y el enlace «Ver en YouTube» es la salida; `youtube-nocookie.com` no garantiza por sí solo el cumplimiento normativo y la revisión de privacidad debe decidir el aviso.
+- **Decisión:** `youtube-player` muestra la miniatura del propio vídeo (`https://i.ytimg.com/vi/<id>/hqdefault.jpg`, o una local si se indica) y un botón; el iframe de `https://www.youtube-nocookie.com/embed/<id>` se crea solo tras el clic, con el id validado y sin YouTube Data API ni librerías.
+- **Alternativas descartadas:** MP4 locales, por peso y mantenimiento; iframe directo, porque conecta con YouTube antes de interactuar; miniaturas locales obligatorias, por el mantenimiento de una imagen por vídeo; la IFrame Player API, que carga un script de terceros sin necesidad justificada.
+- **Consecuencias:** los errores internos del vídeo no son detectables y el enlace «Ver en YouTube» es la salida; la miniatura es una imagen de `i.ytimg.com` con `loading="lazy"`, así que el navegador se conecta con YouTube antes de reproducir, sin que el visitante pulse: al cargar la página si el vídeo de Inicio queda en pantalla y, en la galería, al acercarse a él; el iframe y el resto del reproductor sí esperan al clic; `youtube-nocookie.com` no garantiza por sí solo el cumplimiento normativo y la revisión de privacidad debe decidir el aviso.
 
 ## ADR-18 · Las imágenes usan `<img>` nativo y no NgOptimizedImage
 
@@ -144,9 +144,65 @@ description: Decisiones técnicas no obvias de la web y alternativas descartadas
 - **Alternativas descartadas:** pasar todas las etiquetas por input, porque cada consumidor repetiría los mismos textos.
 - **Consecuencias:** `shared/ui` depende de `ngx-translate`, que es una librería y no una capa del proyecto; las claves se mantienen en los dos JSON.
 
-## ADR-21 · El hero es una sección verde con decoración SVG local
+## ADR-21 · El hero es una sección verde sin decoración
 
-- **Contexto:** la web es oscura, pero el logotipo es verde con salpicaduras negras y la primera sección debe transmitir esa identidad.
-- **Decisión:** Inicio usa fondo `--color-bg-accent` con texto negro, botón `c-button--on-accent` (amarillo con borde negro) y salpicaduras SVG locales decorativas en `public/images/decoracion/`.
+- **Contexto:** la web es oscura, pero el logotipo es verde y la primera sección debe transmitir esa identidad.
+- **Decisión:** Inicio usa fondo `--color-bg-accent` con texto negro, sin botón ni imágenes decorativas.
 - **Alternativas descartadas:** fondo oscuro con acento verde, que pierde identidad; fondo raster, por peso y porque no escala; botón amarillo sin borde, por su contraste de 1,2:1 sobre el verde.
 - **Consecuencias:** la sección es una excepción visual al tema oscuro (ADR-11); se comprueba el contraste y la ausencia de scroll horizontal a todos los anchos.
+
+## ADR-22 · Los textos con resaltados se trocean en claves, sin HTML en las traducciones
+
+- **Contexto:** Nosotros resalta el nombre, el lugar y «la música y la fiesta» dentro de una frase traducible, y las traducciones no deben llevar HTML.
+- **Decisión:** cada frase resaltada se divide en claves por función (`inicio`, `trasNombre`, `lugar`, `trasLugar`, `pasiones`, `cierre`); la plantilla las une con `<strong class="nosotros__destacado">` y pone los espacios.
+- **Alternativas descartadas:** `innerHTML` con `<strong>` en el JSON, porque el sanitizador de Angular y la encapsulación de estilos lo hacen frágil; marcadores `**…**` con una función que trocea el texto, por descartarlo el usuario.
+- **Consecuencias:** un cambio de redacción de esa frase toca varias claves; las claves no llevan espacios en los extremos y un test compara el párrafo completo en los dos idiomas.
+
+## ADR-23 · Las rejillas con saltos intermedios son modificadores de `l-grid`
+
+- **Contexto:** Servicios necesita 1 columna en móvil, 2 en tablet y 3 en escritorio, y `l-grid--3` salta a tres columnas desde `md`.
+- **Decisión:** se añade `l-grid--2-3` en `/src/styles/s05_layouts/_l-grid.scss`, sin tocar `--2` ni `--3`.
+- **Alternativas descartadas:** `grid-template-columns` en `servicio.scss`, porque duplica los breakpoints; cambiar `l-grid--3`, porque afectaría a otros usos.
+- **Consecuencias:** los breakpoints siguen en un solo sitio y una nueva variante de columnas es un modificador más. El e2e de Servicios comprueba las columnas en cada ancho.
+
+## ADR-24 · Las tarjetas de servicio y las etiquetas de estilo musical no son interactivas
+
+- **Contexto:** las tarjetas y los estilos no tienen acción asociada y la contratación se resuelve en el formulario de Contacto.
+- **Decisión:** las tarjetas son `article` sin enlace ni botón y los estilos son un `ul` de píldoras sin hover ni rol de botón.
+- **Alternativas descartadas:** tarjetas con botón «Solicitar presupuesto» que preseleccionen el servicio en el formulario, por decisión del responsable del proyecto; píldoras con apariencia de botón, porque inducen a pulsar.
+- **Consecuencias:** ni las tarjetas ni los estilos entran en el orden de tabulación; un test unitario y uno e2e lo comprueban.
+
+## ADR-25 · La galería usa una unión discriminada y una ruta opcional para activar las fotos
+
+- **Contexto:** las fotos definitivas no existen todavía y la sección debe estar terminada sin pedir ficheros inexistentes.
+- **Decisión:** `ElementoGaleria` es `ImagenGaleria | VideoGaleria`, discriminada por `tipo`; una imagen sin `ruta` se pinta como placeholder no ampliable. El visor solo recibe las imágenes con `ruta` de la colección visible y el índice de apertura se calcula por `id`.
+- **Alternativas descartadas:** un único tipo con un campo `origen` nulo, porque no distingue imágenes de vídeos con tipos; calcular el índice sobre toda la colección, porque falla con vídeos y placeholders intercalados.
+- **Consecuencias:** activar una foto es añadir su `ruta` en `/src/app/features/galeria/galeria.data.ts`; los tests cubren el contenido mixto.
+
+## ADR-26 · El swipe del visor de imágenes usa pointer events propios
+
+- **Contexto:** la galería pide gestos de deslizamiento en móvil y el visor compartido no los tenía.
+- **Decisión:** `visor-imagen` detecta deslizamientos horizontales con pointer events (umbral de 50 px y dominio horizontal) y los traduce a anterior o siguiente circular, sin cambiar su API; el contenedor usa `touch-action: pan-y`.
+- **Alternativas descartadas:** una librería de gestos, por no sumar dependencias; limitarse a botones y teclado, por no cumplir lo pedido.
+- **Consecuencias:** el comportamiento se prueba en `visor-imagen.spec.ts`; tras un deslizamiento el clic siguiente no cierra el visor.
+
+## ADR-27 · El catálogo de servicios vive en `core/config`
+
+- **Contexto:** Servicios y Contacto necesitan la misma lista y las features no pueden importarse entre sí.
+- **Decisión:** `Servicio`, `SERVICIOS` y `ServicioId` están en `/src/app/core/config/servicios.config.ts`; Servicios y Contacto lo importan de `core`.
+- **Alternativas descartadas:** duplicar los ids en Contacto, porque hay dos fuentes de verdad; importar desde `features/servicio`, porque viola ADR-05.
+- **Consecuencias:** un servicio nuevo se añade en un único fichero y aparece en la sección y en el desplegable del formulario; el tipo de evento incluye siempre «Otros».
+
+## ADR-29 · El mensaje de WhatsApp se genera con las traducciones y la fecha se trata como cadena
+
+- **Contexto:** el mensaje debe salir en el idioma activo sin desfases de fecha por UTC y sin abrir el navegador en las pruebas.
+- **Decisión:** `Whatsapp` genera el mensaje con `TranslateService.instant` y claves `contacto.mensaje.*`, convierte `AAAA-MM-DD` a `DD/MM/AAAA` sin `Date`, construye la URL con `encodeURIComponent` y abre la ventana en un método aparte.
+- **Alternativas descartadas:** plantillas en TypeScript, porque los textos viven en los JSON; `new Date(fecha)`, por el desfase UTC.
+- **Consecuencias:** cambiar el texto del mensaje es tocar los JSON; un teléfono no válido produce `null` y el formulario avisa en vez de abrir nada.
+
+## ADR-30 · Los errores sobre fondos de acento usan un token propio
+
+- **Contexto:** `--color-error` da 2,2:1 sobre el verde y 3,76:1 sobre blanco, por debajo de AA para texto.
+- **Decisión:** `--color-error-on-accent` (`#8b0000`, 5,90:1 sobre el verde y 10,01:1 sobre blanco) para texto y bordes de error en la sección verde, con icono y prefijo accesible para no depender solo del color; controles `--on-accent` y `c-button--dark`.
+- **Alternativas descartadas:** usar `--color-error` tal cual, por no cumplir AA; texto de error negro sin color, por perder la señal visual.
+- **Consecuencias:** cada par nuevo de texto y fondo se comprueba contra [Sistema de diseño](diseno.md).

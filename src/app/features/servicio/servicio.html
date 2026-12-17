@@ -1,12 +1,24 @@
 <section class="servicio l-section" aria-labelledby="servicios-titulo">
   <div class="l-container">
     <h2 id="servicios-titulo" class="c-title">{{ 'servicios.titulo' | translate }}</h2>
-    <ul class="servicio__lista l-grid l-grid--3">
-      @for (servicio of servicios; track servicio.id) {
-        <li>
-          <app-tarjeta-servicio [servicio]="servicio" />
-        </li>
-      }
-    </ul>
+    @if (servicios.length) {
+      <ul class="servicio__lista l-grid l-grid--2-3">
+        @for (servicio of servicios; track servicio.id) {
+          <li>
+            <app-tarjeta-servicio [servicio]="servicio" />
+          </li>
+        }
+      </ul>
+    }
+    @if (estilos.length) {
+      <h3 id="estilos-titulo" class="servicio__estilos-titulo c-title">
+        {{ 'servicios.estilos.titulo' | translate }}
+      </h3>
+      <ul class="servicio__estilos" aria-labelledby="estilos-titulo">
+        @for (estilo of estilos; track estilo.id) {
+          <li class="servicio__estilo">{{ estilo.clave | translate }}</li>
+        }
+      </ul>
+    }
   </div>
 </section>

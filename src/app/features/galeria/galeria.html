@@ -1,19 +1,95 @@
-<section class="galeria l-section l-section--alt" aria-labelledby="galeria-titulo">
+<section class="galeria l-section" aria-labelledby="galeria-titulo">
   <div class="l-container">
     <h2 id="galeria-titulo" class="c-title">{{ 'galeria.titulo' | translate }}</h2>
-    <ul class="galeria__lista l-grid l-grid--3">
-      @for (elemento of elementos; track elemento.id) {
-        <li>
-          @switch (elemento.tipo) {
+    <div
+      class="galeria__filtros"
+      role="group"
+      [attr.aria-label]="'galeria.filtros.etiqueta' | translate"
+    >
+      @for (f of filtros; track f) {
+        <button
+          type="button"
+          class="c-button galeria__filtro"
+          [class.c-button--primary]="filtro() === f"
+          [attr.aria-pressed]="filtro() === f"
+          (click)="cambiarFiltro(f)"
+        >
+          {{ 'galeria.filtros.' + f | translate }}
+        </button>
+      }
+    </div>
+    @if (visibles().length === 0) {
+      <p class="galeria__vacio">{{ 'galeria.vacio' | translate }}</p>
+    }
+    <ul #lista class="galeria__lista">
+      @for (el of visibles(); track el.id) {
+        <li class="galeria__item" tabindex="-1">
+          @switch (el.tipo) {
             @case ('video') {
-              <app-youtube-player [titulo]="elemento.claveDescripcion | translate" />
+              <app-youtube-player
+                [videoId]="el.idYoutube ?? null"
+                [titulo]="el.claveTitulo | translate"
+                [proporcion]="el.proporcion ?? proporciones.video"
+              />
             }
-            @default {
-              <app-imagen [alt]="elemento.claveDescripcion | translate" />
+            @case ('imagen') {
+              <app-imagen
+                [origen]="el.ruta ?? null"
+                [alt]="el.claveAlt | translate"
+                [proporcion]="el.proporcion ?? proporciones.horizontal"
+                [ampliable]="!!el.ruta"
+                (ampliar)="ampliar(el.id)"
+              />
             }
           }
         </li>
       }
     </ul>
+    <div class="galeria__pie">
+      @if (hayMas()) {
+        <button type="button" class="c-button galeria__mas" (click)="verMas()">
+          {{ 'galeria.verMas' | translate }}
+        </button>
+      }
+      <p class="galeria__anuncio" aria-live="polite">
+        @if (visibles().length > 0) {
+          {{ 'galeria.mostrando' | translate: anuncio() }}
+        }
+      </p>
+    </div>
+    @if (instagramUrl(); as url) {
+      <div class="galeria__instagram">
+        <h3 class="galeria__instagram-titulo">{{ 'galeria.instagram.titulo' | translate }}</h3>
+        <p class="galeria__instagram-texto">{{ 'galeria.instagram.texto' | translate }}</p>
+        <a
+          class="c-button c-button--primary galeria__instagram-boton"
+          [href]="url"
+          target="_blank"
+          rel="noopener noreferrer"
+          [attr.aria-label]="
+            ('galeria.instagram.boton' | translate) +
+            '. ' +
+            ('galeria.instagram.nuevaPestana' | translate)
+          "
+        >
+          <svg
+            class="galeria__instagram-icono"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="3" width="18" height="18" rx="5" />
+            <circle cx="12" cy="12" r="4" />
+            <circle cx="17.5" cy="6.5" r="0.5" fill="currentColor" />
+          </svg>
+          {{ 'galeria.instagram.boton' | translate }}
+        </a>
+      </div>
+    }
   </div>
+  <app-visor-imagen [imagenes]="imagenesVisor()" />
 </section>

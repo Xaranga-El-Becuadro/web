@@ -23,7 +23,6 @@ describe('App', () => {
       'main app-nosotros#nosotros',
       'main app-servicio#servicios',
       'main app-galeria#galeria',
-      'main app-patrocinador#patrocinadores',
       'main app-contacto#contacto',
       'app-pie-pagina',
       'app-boton-whatsapp',

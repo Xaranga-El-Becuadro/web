@@ -1,5 +1,4 @@
-export interface Servicio {
+export interface EstiloMusical {
   readonly id: string;
-  readonly claveTitulo: string;
-  readonly claveDescripcion: string;
+  readonly clave: string;
 }

@@ -64,6 +64,23 @@
     }
   }
 
+  &--dark {
+    border-color: var(--color-black);
+    background-color: var(--color-black);
+    color: var(--color-white);
+
+    &:hover {
+      border-color: var(--color-black);
+      background-color: var(--color-neutral-800);
+      box-shadow: none;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--color-black);
+      outline-offset: 2px;
+    }
+  }
+
   &--lg {
     padding: var(--space-4) var(--space-6);
     font-size: var(--font-size-h5);

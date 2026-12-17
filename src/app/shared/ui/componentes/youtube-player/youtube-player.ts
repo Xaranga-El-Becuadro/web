@@ -16,7 +16,8 @@ import { idYoutubeValido, PROPORCIONES, Proporcion } from '../../multimedia.mode
 import { Placeholder } from '../placeholder/placeholder';
 
 const URL_EMBED = 'https://www.youtube-nocookie.com/embed/';
-const URL_VIDEO = 'https://www.youtube.com/watch?v=';
+const URL_MINIATURA = 'https://i.ytimg.com/vi/';
+const URL_VIDEO ='https://www.youtube.com/watch?v=';
 
 @Component({
   selector: 'app-youtube-player',
@@ -47,8 +48,14 @@ export class YoutubePlayer {
     computation: () => false,
   });
 
+  /** La miniatura indicada o, si no hay, la que YouTube genera del propio vídeo. */
+  protected readonly origenMiniatura = computed(() => {
+    const id = this.videoId();
+    return this.miniatura() ?? (idYoutubeValido(id) ? `${URL_MINIATURA}${id}/hqdefault.jpg` : null);
+  });
+
   protected readonly miniaturaFallida = linkedSignal<string | null, boolean>({
-    source: this.miniatura,
+    source: this.origenMiniatura,
     computation: () => false,
   });
 

@@ -18,6 +18,6 @@ npm run format                  # Prettier
 - `src/app/core`: configuración e idioma (sin interfaz).
 - `src/app/shared/ui`: componentes genéricos reutilizables.
 - `src/app/shared/common`: cabecera, pie, selector de idioma y botón de WhatsApp.
-- `src/app/features`: inicio, nosotros, servicio, galería, patrocinador y contacto.
+- `src/app/features`: inicio, nosotros, servicio, galería y contacto.
 - `src/styles`: arquitectura SCSS en seis capas.
 - `public/i18n`: traducciones (`es.json`, `ca.json`).

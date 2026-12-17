@@ -14,6 +14,9 @@ import { DOCUMENT } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ImagenVisor } from '../../multimedia.model';
 
+/** Desplazamiento horizontal mínimo, en px, para que un gesto cuente como deslizamiento. */
+const UMBRAL_SWIPE = 50;
+
 @Component({
   selector: 'app-visor-imagen',
   imports: [TranslatePipe],
@@ -38,6 +41,8 @@ export class VisorImagen {
 
   private overflowPrevio = '';
   private disparador: HTMLElement | null = null;
+  private inicioToque: { x: number; y: number } | null = null;
+  private deslizado = false;
 
   /** Un único listener, que solo existe mientras el visor está abierto. */
   private readonly alPulsarTecla = (evento: KeyboardEvent): void => {
@@ -101,8 +106,41 @@ export class VisorImagen {
     this.cerrar();
   }
 
+  protected alIniciarToque(evento: PointerEvent): void {
+    this.deslizado = false;
+    this.inicioToque = evento.isPrimary ? { x: evento.clientX, y: evento.clientY } : null;
+  }
+
+  /** Un deslizamiento horizontal de al menos `UMBRAL_SWIPE` cambia de imagen de forma circular. */
+  protected alTerminarToque(evento: PointerEvent): void {
+    const inicio = this.inicioToque;
+    this.inicioToque = null;
+    if (!inicio || !this.variasImagenes()) {
+      return;
+    }
+    const dx = evento.clientX - inicio.x;
+    const dy = evento.clientY - inicio.y;
+    if (Math.abs(dx) < UMBRAL_SWIPE || Math.abs(dx) <= Math.abs(dy)) {
+      return;
+    }
+    this.deslizado = true;
+    if (dx < 0) {
+      this.siguiente();
+    } else {
+      this.anterior();
+    }
+  }
+
+  protected alCancelarToque(): void {
+    this.inicioToque = null;
+  }
+
   /** Cierra solo si el clic cae en el propio `<dialog>` (el fondo), no en la imagen ni los botones. */
   protected alPulsar(evento: MouseEvent): void {
+    if (this.deslizado) {
+      this.deslizado = false;
+      return;
+    }
     if (evento.target === this.dialogo().nativeElement) {
       this.cerrar();
     }

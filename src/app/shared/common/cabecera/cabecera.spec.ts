@@ -27,7 +27,7 @@ class ObservadorFalso {
 }
 
 describe('Cabecera', () => {
-  const idsSecciones = ['inicio', 'nosotros', 'servicios', 'galeria', 'patrocinadores', 'contacto'];
+  const idsSecciones = ['inicio', 'nosotros', 'servicios', 'galeria', 'contacto'];
   let fixture: ComponentFixture<Cabecera>;
   let elemento: HTMLElement;
   let secciones: HTMLElement[];
@@ -199,13 +199,13 @@ describe('Cabecera', () => {
     observador().emitir({ servicios: 0.6 });
     await fixture.whenStable();
 
-    observador().emitir({ servicios: 0, patrocinadores: 0.8 });
+    observador().emitir({ servicios: 0, contacto: 0.8 });
     await fixture.whenStable();
 
     expect(enlacesNav().some((enlace) => enlace.hasAttribute('aria-current'))).toBe(false);
   });
 
-  it('observa las seis secciones', async () => {
+  it('observa las cinco secciones', async () => {
     await crear();
 
     expect(observador().observados.map((seccion) => seccion.id)).toEqual(idsSecciones);

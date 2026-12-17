@@ -1,5 +1,5 @@
 ---
-description: Arquitectura SCSS en seis capas, convenciones BEM, tokens de diseño, estilos de la cabecera y de los componentes multimedia
+description: Arquitectura SCSS en seis capas, convenciones BEM, tokens de diseño, estilos de la cabecera, de la galería y de los componentes multimedia
 ---
 
 # Estilos
@@ -14,7 +14,7 @@ description: Arquitectura SCSS en seis capas, convenciones BEM, tokens de diseñ
 - `s02_vendor`: estilos de librerías externas (hoy vacía).
 - `s03_base`: fuentes (`_fonts.scss`), reset, tokens (`:root` con CSS Custom Properties), tipografía y estilos base.
 - `s04_components`: componentes visuales solo CSS (`c-button` con su variante `--on-accent`, `c-title`, `c-input`, `c-select`, `c-textarea`).
-- `s05_layouts`: distribución de página (`l-container`, `l-grid`, `l-section`).
+- `s05_layouts`: distribución de página (`l-container`, `l-grid` con los modificadores `--2`, `--3` y `--2-3`, `l-section`).
 - `s06_global`: utilidades y modificadores (`g-spacing`, `g-visibility`, `g-text`).
 
 ## Convenciones
@@ -25,8 +25,13 @@ description: Arquitectura SCSS en seis capas, convenciones BEM, tokens de diseñ
 - El scroll suave está en `s03_base/_base.scss` solo con `prefers-reduced-motion: no-preference`, junto a `scroll-padding-top: var(--header-height)` para que la cabecera fija no tape las secciones.
 - `--header-height` es un token responsive: 4 rem y, desde `lg`, 5 rem (`$header-height` y `$header-height-lg` en `s01_utilities/_variables.scss`, aplicado en `s03_base/_tokens.scss`). Lo leen `scroll-padding-top`, `inicio.scss` y la cabecera.
 - La cabecera usa `cabecera__marca`, `__logo`, `__nombre`, `__panel`, `__navegacion`, `__lista`, `__enlace` (`--activo`), `__acciones`, `__contratar` y `__menu-boton`, y `cabecera--abierta`. En móvil el panel es un desplegable bajo la cabecera, con `visibility: hidden` cerrado para que sus enlaces no reciban foco; desde `lg` pasa a `display: contents` y el menú queda en línea.
-- `inicio` usa `inicio__salpicadura` (`--superior`, `--inferior`), `__contenido`, `__titulo`, `__linea` y `__video`. Las dos `__linea` del título son bloque bajo `lg` y en línea desde `lg`; en la plantilla `&ngsp;` conserva el espacio entre ellas, que Angular elimina por defecto.
-- Los componentes multimedia de `shared/ui` usan `placeholder__icono`, `__descripcion` y `__dimensiones`; `imagen__img` (`--cargada`) e `imagen__ampliar`; `youtube-player__marco`, `__miniatura`, `__iframe`, `__reproducir`, `__icono` y `__enlace`; y `visor-imagen__imagen`, `__control` (`--cerrar`, `--anterior`, `--siguiente`), `__icono` y `__contador`.
+- `pie-pagina` usa `__texto` y `__enlace`; `boton-whatsapp` es una sola clase que se apoya en `c-button--primary`.
+- `inicio` usa `__contenido`, `__titulo`, `__linea` y `__video`. Las dos `__linea` del título son bloque bajo `lg` y en línea desde `lg`; en la plantilla `&ngsp;` conserva el espacio entre ellas, que Angular elimina por defecto.
+- `nosotros` usa `__contenido` (grid de una columna y `11fr 9fr` desde `lg`), `__foto`, `__texto`, `__parrafo`, `__destacado` y `__frase`.
+- `servicio` usa `__lista` (rejilla `l-grid--2-3` con `gap` de `--space-6`), `__estilos-titulo`, `__estilos` y `__estilo` (píldora con borde verde y, en las pares, amarillo; sin hover ni cursor). `tarjeta-servicio` usa `__imagen` (recorta con `overflow: hidden` y escala `app-imagen` un 5 % con `@media (hover: hover)`, sin movimiento con `prefers-reduced-motion`), `__nombre` (mayúsculas con filete amarillo) y `__descripcion`; sin borde, fondo ni sombra.
+- `contacto` usa `__layout`, `__titulo`, `__descripcion`, `__formulario`, `__obligatorios`, `__campos`, `__campo` (`--completo`), `__contador`, `__error`, `__aviso`, `__info`, `__icono`, `__acciones` y `__boton`; los controles reutilizan `c-input`, `c-select` y `c-textarea` con `--on-accent`, y los botones `c-button--on-accent` (enviar) y `c-button--dark` (cancelar).
+- `galeria` usa `__filtros`, `__filtro` (reutiliza `c-button`, con `c-button--primary` el activo), `__vacio`, `__lista` (una columna y dos iguales desde `lg`), `__item` (fundido de entrada de `--duration-normal`, desactivado con `prefers-reduced-motion`; en `lg` el último impar ocupa toda la fila con el ancho de una columna), `__pie`, `__mas`, `__anuncio` e `__instagram` con `-titulo`, `-texto`, `-boton` e `-icono`.
+- Los componentes multimedia de `shared/ui` usan `placeholder__icono`, `__descripcion` y `__dimensiones`; `imagen__img` (`--cargada`) e `imagen__ampliar`; `youtube-player__marco`, `__miniatura`, `__iframe`, `__reproducir`, `__icono` y `__enlace`; y `visor-imagen__imagen`, `__control` (`--cerrar`, `--anterior`, `--siguiente`), `__icono` y `__contador`; el contenedor del visor lleva `touch-action: pan-y` para que el deslizamiento horizontal sea suyo y el vertical siga siendo scroll.
 - `placeholder`, `imagen` y `youtube-player` reciben su proporción como variable CSS `--proporcion` en el host (por ejemplo `16/9`) y reservan el espacio con `aspect-ratio: var(--proporcion)`.
 - Los estilos propios de un componente viven en su `.scss`, con la encapsulación de Angular. No se usa `!important` salvo necesidad justificada.
 - No se usan Angular Material, Bootstrap ni Tailwind.

@@ -4,7 +4,6 @@ import { Contacto } from '@features/contacto/contacto';
 import { Galeria } from '@features/galeria/galeria';
 import { Inicio } from '@features/inicio/inicio';
 import { Nosotros } from '@features/nosotros/nosotros';
-import { Patrocinador } from '@features/patrocinador/patrocinador';
 import { Servicio } from '@features/servicio/servicio';
 import { BotonWhatsapp } from '@shared/common/boton-whatsapp/boton-whatsapp';
 import { Cabecera } from '@shared/common/cabecera/cabecera';
@@ -18,7 +17,6 @@ import { PiePagina } from '@shared/common/pie-pagina/pie-pagina';
     Nosotros,
     Servicio,
     Galeria,
-    Patrocinador,
     Contacto,
     PiePagina,
     BotonWhatsapp,

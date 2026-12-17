@@ -1,5 +1,34 @@
+@use 's01_utilities' as u;
+
 .nosotros {
+  &__contenido {
+    display: grid;
+    gap: var(--space-6);
+
+    @media (min-width: u.breakpoint('lg')) {
+      grid-template-columns: 11fr 9fr;
+      align-items: center;
+      gap: var(--space-8);
+    }
+  }
+
   &__texto {
-    margin-block: var(--space-4);
+    max-width: 60ch;
+  }
+
+  &__parrafo {
+    margin-block: 0 var(--space-4);
+  }
+
+  &__destacado {
+    color: var(--color-primary);
+    font-weight: 700;
+  }
+
+  &__frase {
+    margin-block: var(--space-5) 0;
+    color: var(--color-text-accent);
+    font-size: var(--font-size-h4);
+    font-weight: 700;
   }
 }

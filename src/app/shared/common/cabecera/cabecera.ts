@@ -32,7 +32,6 @@ const SECCIONES_OBSERVADAS = [
   'nosotros',
   'servicios',
   'galeria',
-  'patrocinadores',
   ANCLA_CONTACTO,
 ] as const;
 
