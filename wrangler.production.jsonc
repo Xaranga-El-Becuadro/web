@@ -1,0 +1,9 @@
+{
+  "name": "web-production",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": "./dist/web/browser",
+  },
+  "workers_dev": false,
+  "preview_urls": false,
+}
