@@ -1,5 +1,11 @@
 import { FormControl } from '@angular/forms';
-import { fechaDesdeHoy, hoyLocal, opcionDe, textoRequerido } from './contacto.validadores';
+import {
+  fechaDesdeHoy,
+  fechaDisponible,
+  hoyLocal,
+  opcionDe,
+  textoRequerido,
+} from './contacto.validadores';
 
 const control = (valor: unknown) => new FormControl(valor);
 
@@ -108,5 +114,42 @@ describe('opcionDe', () => {
 
   it('vacío no da error: lo resuelve required', () => {
     expect(validar(control(''))).toBeNull();
+  });
+});
+
+describe('fechaDisponible', () => {
+  const estados: Record<string, 'disponible' | 'parcial' | 'ocupado' | 'desconocido'> = {
+    '2027-04-10': 'disponible',
+    '2027-04-11': 'parcial',
+    '2027-04-12': 'ocupado',
+  };
+  const validar = fechaDisponible((fecha) => estados[fecha] ?? 'desconocido');
+
+  it('una fecha ocupada → fechaOcupada', () => {
+    expect(validar(control('2027-04-12'))).toEqual({ fechaOcupada: true });
+  });
+
+  it('disponible y parcial son válidas', () => {
+    expect(validar(control('2027-04-10'))).toBeNull();
+    expect(validar(control('2027-04-11'))).toBeNull();
+  });
+
+  it('desconocido (sin datos, cargando, error o fuera de ventana) nunca invalida', () => {
+    expect(validar(control('2027-05-01'))).toBeNull();
+  });
+
+  it('vacío o mal formado no se evalúa: lo resuelven required y fechaDesdeHoy', () => {
+    expect(validar(control(''))).toBeNull();
+    expect(validar(control(null))).toBeNull();
+    expect(validar(control('2027-02-30'))).toBeNull();
+    expect(validar(control('mañana'))).toBeNull();
+  });
+
+  it('consulta el estado en cada evaluación', () => {
+    let estado: 'ocupado' | 'disponible' = 'disponible';
+    const dinamico = fechaDisponible(() => estado);
+    expect(dinamico(control('2027-04-12'))).toBeNull();
+    estado = 'ocupado';
+    expect(dinamico(control('2027-04-12'))).toEqual({ fechaOcupada: true });
   });
 });

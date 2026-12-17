@@ -1,5 +1,5 @@
 ---
-description: Catálogo del sistema de diseño de la web con paleta y contraste, tipografías, espaciado, formas, movimiento, breakpoints, altura de la cabecera, clases BEM, hero verde de Inicio, secciones Nosotros, Servicios, Galería y Contacto y componentes multimedia
+description: Catálogo del sistema de diseño de la web con paleta y contraste, tipografías, espaciado, formas, movimiento, breakpoints, altura de la cabecera, clases BEM, hero verde de Inicio, secciones Nosotros, Servicios, Galería y Contacto con su calendario de disponibilidad y componentes multimedia
 ---
 
 # Sistema de diseño
@@ -70,9 +70,30 @@ description: Catálogo del sistema de diseño de la web con paleta y contraste, 
 
 ## Sección Contacto
 
-- Sección verde (`l-section--accent`) sin imágenes ni salpicaduras, con el título en negro. Bajo `lg`, una columna: título, descripción, nota de obligatorios, campos, texto informativo y botón. Desde `md` los campos van en dos columnas (nombre y tipo, fecha y localidad, hora y duración) y las observaciones ocupan todo el ancho; desde `lg`, dos columnas de sección `2fr 3fr` con el texto a la izquierda y el formulario a la derecha.
+- Sección verde (`l-section--accent`) sin imágenes ni salpicaduras, con el título en negro. Bajo `lg`, una columna: título, descripción, calendario, nota de obligatorios, campos, texto informativo y botón. Los campos van en dos columnas cuando caben dos de al menos 15 rem y en una si no (nombre y tipo, fecha y localidad, hora y duración) y las observaciones ocupan todo el ancho; desde `lg`, el título ocupa todo el ancho y debajo van dos columnas iguales (`minmax(0, 1fr)`) con el calendario a la izquierda y el formulario a la derecha.
 - Etiquetas visibles sobre cada campo, asterisco oculto para lectores en los obligatorios, y errores bajo el campo con icono, prefijo «Error:» visualmente oculto y `aria-invalid` y `aria-describedby` en el control. Los botones van juntos (`contacto__acciones`: apilados bajo `sm` y 2fr/1fr desde `sm`): «Solicitar presupuesto por WhatsApp» es `c-button--on-accent` (amarillo con borde negro) con icono de WhatsApp en SVG y «Cancelar» es `c-button--dark` (negro) y vacía el formulario.
 - Sin teléfono, el aviso `role="alert"` sustituye al texto informativo. Decisión en ADR-30 de [ADR.md](ADR.md).
+
+## Calendario de disponibilidad
+
+- Tarjeta oscura (`--color-bg-secondary`, texto claro) dentro de la sección verde de Contacto: un «disponible» verde no se distinguiría sobre el fondo verde, y el color solo no basta. Decisión en ADR-38 de [ADR.md](ADR.md). No usa tokens nuevos.
+- Cabecera con el mes y el año y los botones anterior y siguiente, con `aria-disabled` en el mes actual y en el de 12 meses después; cuadrícula de 6 filas fijas desde el lunes, para que la altura no cambie, con las celdas fuera del mes vacías; leyenda con los seis estados y un aviso permanente de que la disponibilidad es orientativa y sujeta a confirmación.
+- Cada día es un botón de al menos 44 px de alto; el ancho depende de la pantalla.
+
+| Estado | Marca | Se puede elegir |
+|---|---|---|
+| Disponible | borde `--color-success` e icono ✓ | Sí |
+| Parcial | borde `--color-warning` e icono ◐ | Sí |
+| Ocupado | borde `--color-error` e icono ✕ | No |
+| Seleccionado | fondo `--color-secondary`, borde `--color-secondary-light` e icono ● | |
+| Pasado | número tachado en `--color-neutral-500`, sin icono | No |
+| Desconocido (cargando, con error o sin datos) | borde discontinuo `--color-neutral-300` e icono ? | Sí, con aviso |
+| Hoy | anillo `--color-text-primary` y «hoy» en el nombre accesible | según su estado |
+
+- Contraste sobre `--color-bg-secondary` (`#101010`): `--color-success` 8,35:1, `--color-warning` 8,86:1, `--color-error` 5,06:1, `--color-neutral-300` 10,13:1, `--color-neutral-500` (texto del pasado) 4,82:1 y blanco 19,03:1; texto negro sobre `--color-secondary`, 15,59:1.
+- Accesibilidad: `role="grid"` con filas y celdas, y un `<button>` por día con `tabindex` itinerante (solo el día activo se tabula). Teclado: flechas (un día o una semana), `Inicio` y `Fin` (lunes y domingo), `RePág` y `AvPág` (mes anterior y siguiente) y `Enter` o `Espacio` (clic nativo). Los días ocupados y pasados llevan `aria-disabled="true"` y siguen siendo enfocables para que el lector anuncie su estado. El nombre accesible es «15 de marzo de 2027, Disponible» (con «hoy» si lo es, y «Seleccionado» en lugar del estado), la celda elegida lleva `aria-selected` y el foco usa `--color-focus`.
+- Una región `aria-live="polite"` bajo la cuadrícula explica la fecha elegida, la carga, el error (con el botón «Reintentar») y el cambio de mes. Mientras carga o si falla, ningún día aparece como disponible.
+- Mientras el calendario no entra en pantalla, `contacto__calendario-reserva` reserva su altura, con tres alturas medidas según el ancho, para que la página no salte. No hay transiciones ni animaciones.
 
 ## Multimedia
 

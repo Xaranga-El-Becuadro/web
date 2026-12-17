@@ -1,4 +1,5 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
+import { EstadoDisponibilidad } from './disponibilidad.model';
 
 const FORMATO_FECHA = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -57,6 +58,22 @@ export function fechaDesdeHoy(hoy: () => string = hoyLocal): ValidatorFn {
       return { fechaInvalida: true };
     }
     return valor < hoy() ? { fechaPasada: true } : null;
+  };
+}
+
+/**
+ * Una fecha que la disponibilidad da por `ocupado` no se puede enviar. `desconocido` (mes sin
+ * cargar, cargando, con error o fuera de la ventana) nunca invalida: si el servicio falla, se puede contratar igualmente.
+ */
+export function fechaDisponible(
+  estadoDe: (fecha: string) => EstadoDisponibilidad | 'desconocido',
+): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const valor = typeof control.value === 'string' ? control.value : '';
+    if (valor === '' || !esFechaReal(valor)) {
+      return null;
+    }
+    return estadoDe(valor) === 'ocupado' ? { fechaOcupada: true } : null;
   };
 }
 

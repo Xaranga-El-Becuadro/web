@@ -53,7 +53,17 @@
             "development": {
               "optimization": false,
               "extractLicenses": false,
-              "sourceMap": true
+              "sourceMap": true,
+              "fileReplacements": [
+                {
+                  "replace": "src/app/core/config/disponibilidad.config.ts",
+                  "with": "src/app/core/config/disponibilidad.config.desarrollo.ts"
+                },
+                {
+                  "replace": "src/app/features/contacto/servicios/disponibilidad.origen.ts",
+                  "with": "src/app/features/contacto/servicios/disponibilidad.origen.desarrollo.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"

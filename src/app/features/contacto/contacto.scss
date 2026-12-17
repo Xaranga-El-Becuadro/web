@@ -6,9 +6,31 @@
     gap: var(--space-6);
 
     @media (min-width: u.breakpoint('lg')) {
-      grid-template-columns: 2fr 3fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       align-items: start;
       gap: var(--space-8);
+    }
+  }
+
+  &__texto {
+    @media (min-width: u.breakpoint('lg')) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  // Reserva la altura del calendario mientras se carga, para que la página no salte. Las alturas
+  // son las medidas del calendario: la leyenda ocupa más líneas cuanto más estrecha es la pantalla.
+  &__calendario-reserva {
+    min-block-size: 40rem;
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-secondary);
+
+    @media (min-width: 23rem) {
+      min-block-size: 36rem;
+    }
+
+    @media (min-width: 30rem) {
+      min-block-size: 34rem;
     }
   }
 
@@ -36,10 +58,12 @@
     display: grid;
     gap: var(--space-4);
 
-    @media (min-width: u.breakpoint('md')) {
-      grid-template-columns: 1fr 1fr;
-      gap: var(--space-4) var(--space-5);
-    }
+    // Dos columnas si caben dos campos de al menos 15 rem; si no, una.
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(max(15rem, calc((100% - var(--space-5)) / 2)), 1fr)
+    );
+    gap: var(--space-4) var(--space-5);
   }
 
   &__campo {
@@ -48,9 +72,7 @@
     gap: var(--space-1);
 
     &--completo {
-      @media (min-width: u.breakpoint('md')) {
-        grid-column: 1 / -1;
-      }
+      grid-column: 1 / -1;
     }
 
     label {
