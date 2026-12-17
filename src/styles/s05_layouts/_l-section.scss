@@ -1,0 +1,18 @@
+@use '../s01_utilities' as u;
+
+.l-section {
+  padding-block: var(--space-8);
+
+  @media (min-width: u.breakpoint('md')) {
+    padding-block: var(--space-9);
+  }
+
+  &--alt {
+    background-color: var(--color-bg-secondary);
+  }
+
+  &--accent {
+    background-color: var(--color-bg-accent);
+    color: var(--color-text-inverse);
+  }
+}

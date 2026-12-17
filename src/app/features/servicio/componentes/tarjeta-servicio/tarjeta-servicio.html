@@ -1,0 +1,11 @@
+<article class="tarjeta-servicio">
+  <div class="tarjeta-servicio__imagen">
+    <app-imagen
+      [origen]="servicio().imagen ?? null"
+      [alt]="servicio().claveAlt | translate"
+      [proporcion]="proporcion"
+    />
+  </div>
+  <h3 class="tarjeta-servicio__nombre">{{ servicio().claveNombre | translate }}</h3>
+  <p class="tarjeta-servicio__descripcion">{{ servicio().claveDescripcion | translate }}</p>
+</article>

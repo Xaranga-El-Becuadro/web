@@ -1,0 +1,28 @@
+.selector-idioma {
+  display: flex;
+  align-items: center;
+
+  &__opcion {
+    padding: var(--space-2);
+    border: 0;
+    background-color: transparent;
+    color: var(--color-text-primary);
+    cursor: pointer;
+    transition: var(--transition-interactive);
+
+    &:hover {
+      color: var(--color-text-accent);
+    }
+
+    // Separador `|` decorativo entre las opciones.
+    & + & {
+      border-inline-start: 1px solid var(--color-text-primary);
+      border-radius: 0;
+    }
+
+    &--activa,
+    &--activa:hover {
+      color: var(--color-text-accent);
+    }
+  }
+}

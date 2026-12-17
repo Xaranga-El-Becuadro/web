@@ -1,0 +1,95 @@
+.c-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  border: 2px solid var(--color-text-primary);
+  border-radius: var(--radius-md);
+  background-color: var(--color-button-secondary-bg);
+  color: var(--color-button-secondary-text);
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+  cursor: pointer;
+  transition: var(--transition-interactive);
+
+  &__icon {
+    flex-shrink: 0;
+  }
+
+  &:hover {
+    background-color: var(--color-button-secondary-hover);
+  }
+
+  &:active {
+    transform: translateY(1px);
+  }
+
+  &--primary {
+    border-color: var(--color-button-primary-bg);
+    background-color: var(--color-button-primary-bg);
+    color: var(--color-button-primary-text);
+
+    &:hover {
+      border-color: var(--color-button-primary-hover);
+      background-color: var(--color-button-primary-hover);
+      box-shadow: var(--shadow-glow);
+    }
+  }
+
+  &--secondary {
+    border-color: var(--color-text-primary);
+    background-color: var(--color-button-secondary-bg);
+    color: var(--color-button-secondary-text);
+
+    &:hover {
+      background-color: var(--color-button-secondary-hover);
+    }
+  }
+
+  &--on-accent {
+    border-color: var(--color-black);
+    background-color: var(--color-secondary);
+    color: var(--color-black);
+
+    &:hover {
+      border-color: var(--color-black);
+      background-color: var(--color-secondary-dark);
+      box-shadow: none;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--color-black);
+      outline-offset: 2px;
+    }
+  }
+
+  &--dark {
+    border-color: var(--color-black);
+    background-color: var(--color-black);
+    color: var(--color-white);
+
+    &:hover {
+      border-color: var(--color-black);
+      background-color: var(--color-neutral-800);
+      box-shadow: none;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--color-black);
+      outline-offset: 2px;
+    }
+  }
+
+  &--lg {
+    padding: var(--space-4) var(--space-6);
+    font-size: var(--font-size-h5);
+  }
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    opacity: 0.5;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+}

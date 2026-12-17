@@ -1,0 +1,161 @@
+import { expect, test } from '@playwright/test';
+
+const ANCHOS = [320, 375, 425, 768, 1024, 1440, 1920];
+const CAMPOS = ['nombre', 'tipoEvento', 'fecha', 'localidad', 'hora', 'duracion', 'observaciones'];
+
+// El formulario tiene dos columnas de campos desde `md`; antes, una.
+const columnasCampos = (ancho: number) => (ancho >= 768 ? 2 : 1);
+
+const rellenarValido = async (page: import('@playwright/test').Page) => {
+  await page.locator('#contacto-nombre').fill('Ana');
+  await page.locator('#contacto-tipoEvento').selectOption('fallas');
+  await page.locator('#contacto-fecha').fill('2099-06-15');
+  await page.locator('#contacto-localidad').fill('Silla');
+};
+
+for (const ancho of ANCHOS) {
+  test.describe(`contacto a ${ancho} px`, () => {
+    test.beforeEach(async ({ page }) => {
+      await page.setViewportSize({ width: ancho, height: 800 });
+      await page.goto('/');
+      await page.locator('#contacto h2').scrollIntoViewIfNeeded();
+      await expect(page.locator('#contacto h2')).toBeVisible();
+    });
+
+    test('no tiene scroll horizontal', async ({ page }) => {
+      const desborde = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+
+      expect(desborde).toBeLessThanOrEqual(0);
+    });
+
+    test(`muestra ${columnasCampos(ancho)} columna(s) de campos en el orden del diseño`, async ({
+      page,
+    }) => {
+      const cajas = await Promise.all(
+        CAMPOS.map(async (campo) => {
+          const caja = (await page.locator(`#contacto-${campo}`).boundingBox())!;
+          return { campo, x: Math.round(caja.x), y: Math.round(caja.y) };
+        }),
+      );
+      const sinObservaciones = cajas.filter((c) => c.campo !== 'observaciones');
+
+      expect(new Set(sinObservaciones.map((c) => c.x)).size).toBe(columnasCampos(ancho));
+      const ordenados = [...cajas].sort((a, b) => a.y - b.y || a.x - b.x).map((c) => c.campo);
+      expect(ordenados).toEqual(CAMPOS);
+    });
+
+    test('desde lg el texto va a la izquierda y el formulario a la derecha', async ({ page }) => {
+      const titulo = (await page.locator('#contacto h2').boundingBox())!;
+      const nombre = (await page.locator('#contacto-nombre').boundingBox())!;
+
+      if (ancho >= 1024) {
+        expect(nombre.x).toBeGreaterThan(titulo.x + titulo.width - 1);
+      } else {
+        expect(nombre.y).toBeGreaterThan(titulo.y);
+      }
+    });
+  });
+}
+
+test.describe('contacto: comportamiento', () => {
+  test.beforeEach(async ({ context, page }) => {
+    // Nada de lo que haga la prueba puede llegar a WhatsApp.
+    await context.route('**/wa.me/**', (ruta) => ruta.abort());
+    await page.goto('/');
+  });
+
+  test('«Contrátanos» deja el título visible bajo la cabecera', async ({ page }) => {
+    await page.locator('header a[href="#contacto"]').first().click();
+    const titulo = page.locator('#contacto h2');
+    await expect(titulo).toBeInViewport();
+
+    const cabecera = (await page.locator('header').boundingBox())!;
+    const caja = (await titulo.boundingBox())!;
+    expect(caja.y).toBeGreaterThanOrEqual(cabecera.y + cabecera.height - 1);
+  });
+
+  test('enviar vacío muestra errores, enfoca el primer campo y no abre ninguna pestaña', async ({
+    context,
+    page,
+  }) => {
+    const abiertas: string[] = [];
+    context.on('page', (nueva) => abiertas.push(nueva.url()));
+    await page.locator('#contacto-nombre').scrollIntoViewIfNeeded();
+
+    await page.getByRole('button', { name: /WhatsApp/ }).click();
+
+    await expect(page.locator('#contacto-nombre-error')).toBeVisible();
+    await expect(page.locator('#contacto-fecha-error')).toBeVisible();
+    await expect(page.locator('#contacto-nombre')).toBeFocused();
+    await expect(page.locator('#contacto-nombre')).toHaveAttribute('aria-invalid', 'true');
+    await page.waitForTimeout(300);
+    expect(abiertas).toEqual([]);
+  });
+
+  test('enviar válido abre WhatsApp con el mensaje preparado y sin aviso', async ({
+    context,
+    page,
+  }) => {
+    await page.locator('#contacto-nombre').scrollIntoViewIfNeeded();
+    await rellenarValido(page);
+    const peticion = page.context().waitForEvent('request', (r) => r.url().includes('wa.me'));
+
+    await page.getByRole('button', { name: /WhatsApp/ }).click();
+
+    const url = decodeURIComponent((await peticion).url());
+    expect(url).toContain('https://wa.me/34681894826?text=');
+    expect(url).toContain('👤 Nombre: Ana');
+    expect(url).toContain('📅 Fecha: 15/06/2099');
+    await expect(page.locator('#contacto [role="alert"]')).toHaveCount(0);
+  });
+
+  test('Cancelar vacía el formulario y tras enviar también queda vacío', async ({ page }) => {
+    await page.locator('#contacto-nombre').scrollIntoViewIfNeeded();
+    await rellenarValido(page);
+
+    await page.getByRole('button', { name: 'Cancelar' }).click();
+    await expect(page.locator('#contacto-nombre')).toHaveValue('');
+    await expect(page.locator('#contacto-tipoEvento')).toHaveValue('');
+
+    await rellenarValido(page);
+    const peticion = page.context().waitForEvent('request', (r) => r.url().includes('wa.me'));
+    await page.getByRole('button', { name: /WhatsApp/ }).click();
+    await peticion;
+    await expect(page.locator('#contacto-nombre')).toHaveValue('');
+  });
+
+  test('cargar el formulario no hace peticiones a terceros', async ({ page }) => {
+    const externas: string[] = [];
+    page.on('request', (peticion) => {
+      const url = new URL(peticion.url());
+      if (url.hostname !== 'localhost' && !url.hostname.endsWith('ytimg.com')) {
+        externas.push(peticion.url());
+      }
+    });
+
+    await page.reload();
+    await page.locator('#contacto h2').scrollIntoViewIfNeeded();
+    await rellenarValido(page);
+    await page.waitForLoadState('networkidle');
+
+    expect(externas).toEqual([]);
+  });
+
+  test('cambiar de idioma conserva los datos y retraduce el formulario', async ({ page }) => {
+    await page.locator('#contacto-nombre').scrollIntoViewIfNeeded();
+    await rellenarValido(page);
+
+    await page.getByRole('button', { name: 'VAL, Valencià' }).click();
+
+    await expect(page.locator('#contacto h2')).toHaveText('Muntem una festa?', {
+      ignoreCase: true,
+    });
+    await expect(page.locator('#contacto-nombre')).toHaveValue('Ana');
+    await expect(page.locator('#contacto-tipoEvento')).toHaveValue('fallas');
+    await expect(page.locator('label[for="contacto-fecha"]')).toContainText(
+      "Data de l'esdeveniment",
+    );
+  });
+});

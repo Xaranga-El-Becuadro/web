@@ -1,0 +1,220 @@
+<section class="contacto l-section l-section--accent" aria-labelledby="contacto-titulo">
+  <div class="l-container contacto__layout">
+    <div class="contacto__texto">
+      <h2 id="contacto-titulo" class="c-title contacto__titulo">
+        {{ 'contacto.titulo' | translate }}
+      </h2>
+      <p class="contacto__descripcion">{{ 'contacto.descripcion' | translate }}</p>
+    </div>
+
+    <form class="contacto__formulario" [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
+      <p class="contacto__obligatorios">{{ 'contacto.obligatorios' | translate }}</p>
+
+      <div class="contacto__campos">
+        <div class="contacto__campo">
+          <label for="contacto-nombre">
+            {{ 'contacto.etiquetas.nombre' | translate }}
+            <span aria-hidden="true">*</span>
+          </label>
+          <input
+            id="contacto-nombre"
+            class="c-input c-input--on-accent"
+            [class.c-input--invalid]="error('nombre')"
+            type="text"
+            formControlName="nombre"
+            autocomplete="name"
+            required
+            aria-required="true"
+            [attr.aria-invalid]="error('nombre') ? 'true' : null"
+            [attr.aria-describedby]="error('nombre') ? 'contacto-nombre-error' : null"
+          />
+          <ng-container *ngTemplateOutlet="errorTpl; context: { campo: 'nombre' }" />
+        </div>
+
+        <div class="contacto__campo">
+          <label for="contacto-tipoEvento">
+            {{ 'contacto.etiquetas.tipoEvento' | translate }}
+            <span aria-hidden="true">*</span>
+          </label>
+          <select
+            id="contacto-tipoEvento"
+            class="c-select c-select--on-accent"
+            [class.c-select--invalid]="error('tipoEvento')"
+            formControlName="tipoEvento"
+            required
+            aria-required="true"
+            [attr.aria-invalid]="error('tipoEvento') ? 'true' : null"
+            [attr.aria-describedby]="error('tipoEvento') ? 'contacto-tipoEvento-error' : null"
+          >
+            <option value="">{{ 'contacto.seleccionar' | translate }}</option>
+            @for (tipo of tiposEvento; track tipo.id) {
+              <option [value]="tipo.id">{{ tipo.clave | translate }}</option>
+            }
+          </select>
+          <ng-container *ngTemplateOutlet="errorTpl; context: { campo: 'tipoEvento' }" />
+        </div>
+
+        <div class="contacto__campo">
+          <label for="contacto-fecha">
+            {{ 'contacto.etiquetas.fecha' | translate }}
+            <span aria-hidden="true">*</span>
+          </label>
+          <input
+            id="contacto-fecha"
+            class="c-input c-input--on-accent"
+            [class.c-input--invalid]="error('fecha')"
+            type="date"
+            formControlName="fecha"
+            required
+            aria-required="true"
+            [attr.min]="fechaMinima"
+            [attr.aria-invalid]="error('fecha') ? 'true' : null"
+            [attr.aria-describedby]="error('fecha') ? 'contacto-fecha-error' : null"
+          />
+          <ng-container *ngTemplateOutlet="errorTpl; context: { campo: 'fecha' }" />
+        </div>
+
+        <div class="contacto__campo">
+          <label for="contacto-localidad">
+            {{ 'contacto.etiquetas.localidad' | translate }}
+            <span aria-hidden="true">*</span>
+          </label>
+          <input
+            id="contacto-localidad"
+            class="c-input c-input--on-accent"
+            [class.c-input--invalid]="error('localidad')"
+            type="text"
+            formControlName="localidad"
+            autocomplete="address-level2"
+            required
+            aria-required="true"
+            [attr.aria-invalid]="error('localidad') ? 'true' : null"
+            [attr.aria-describedby]="error('localidad') ? 'contacto-localidad-error' : null"
+          />
+          <ng-container *ngTemplateOutlet="errorTpl; context: { campo: 'localidad' }" />
+        </div>
+
+        <div class="contacto__campo">
+          <label for="contacto-hora">{{ 'contacto.etiquetas.hora' | translate }}</label>
+          <input
+            id="contacto-hora"
+            class="c-input c-input--on-accent"
+            type="time"
+            formControlName="hora"
+          />
+        </div>
+
+        <div class="contacto__campo">
+          <label for="contacto-duracion">{{ 'contacto.etiquetas.duracion' | translate }}</label>
+          <select
+            id="contacto-duracion"
+            class="c-select c-select--on-accent"
+            formControlName="duracion"
+          >
+            @for (duracion of duraciones; track duracion.id) {
+              <option [value]="duracion.id">{{ duracion.clave | translate }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="contacto__campo contacto__campo--completo">
+          <label for="contacto-observaciones">
+            {{ 'contacto.etiquetas.observaciones' | translate }}
+          </label>
+          <textarea
+            id="contacto-observaciones"
+            class="c-textarea c-textarea--on-accent"
+            [class.c-textarea--invalid]="error('observaciones')"
+            formControlName="observaciones"
+            [attr.maxlength]="limites.observaciones.max"
+            [attr.placeholder]="'contacto.placeholders.observaciones' | translate"
+            [attr.aria-invalid]="error('observaciones') ? 'true' : null"
+            [attr.aria-describedby]="
+              error('observaciones')
+                ? 'contacto-observaciones-contador contacto-observaciones-error'
+                : 'contacto-observaciones-contador'
+            "
+          ></textarea>
+          <p id="contacto-observaciones-contador" class="contacto__contador">
+            {{
+              'contacto.contador'
+                | translate: { actual: longitudObservaciones(), max: limites.observaciones.max }
+            }}
+          </p>
+          <ng-container *ngTemplateOutlet="errorTpl; context: { campo: 'observaciones' }" />
+        </div>
+      </div>
+
+      @if (sinWhatsapp()) {
+        <p class="contacto__aviso" role="alert">
+          <svg
+            class="contacto__icono"
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path fill="currentColor" d="M12 2 1 21h22L12 2zm1 15h-2v-2h2v2zm0-4h-2V9h2v4z" />
+          </svg>
+          {{ 'contacto.sinWhatsapp' | translate }}
+        </p>
+      } @else {
+        <p class="contacto__info">{{ 'contacto.infoWhatsapp' | translate }}</p>
+      }
+
+      <div class="contacto__acciones">
+        <button type="submit" class="c-button c-button--on-accent c-button--lg contacto__boton">
+          <svg
+            class="c-button__icon"
+            viewBox="0 0 24 24"
+            width="24"
+            height="24"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"
+            />
+            <path
+              fill="currentColor"
+              transform="translate(4.8 4.8) scale(.6)"
+              d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"
+            />
+          </svg>
+          {{ 'contacto.boton' | translate }}
+        </button>
+        <button
+          type="button"
+          class="c-button c-button--dark c-button--lg contacto__boton"
+          (click)="cancelar()"
+        >
+          {{ 'contacto.cancelar' | translate }}
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<ng-template #errorTpl let-campo="campo">
+  @let e = error(campo);
+  @if (e) {
+    <p class="contacto__error" [id]="'contacto-' + campo + '-error'">
+      <svg
+        class="contacto__icono"
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path fill="currentColor" d="M12 2 1 21h22L12 2zm1 15h-2v-2h2v2zm0-4h-2V9h2v4z" />
+      </svg>
+      <span class="g-visually-hidden">{{ 'contacto.errores.prefijo' | translate }}</span>
+      {{ e.clave | translate: e.params }}
+    </p>
+  }
+</ng-template>

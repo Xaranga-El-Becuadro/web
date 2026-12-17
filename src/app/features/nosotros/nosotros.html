@@ -1,0 +1,33 @@
+<section class="nosotros l-section" aria-labelledby="nosotros-titulo">
+  <div class="l-container">
+    <h2 id="nosotros-titulo" class="c-title">{{ 'nosotros.titulo' | translate }}</h2>
+    <div class="nosotros__contenido">
+      <div class="nosotros__foto">
+        <app-imagen
+          [origen]="foto()"
+          [alt]="'nosotros.imagenAlt' | translate"
+          [proporcion]="proporcion"
+          [ampliable]="!!foto()"
+          (ampliar)="ampliar()"
+        />
+      </div>
+      <div class="nosotros__texto">
+        <p class="nosotros__parrafo">
+          {{ 'nosotros.parrafo1.inicio' | translate }}
+          <strong class="nosotros__destacado">{{ 'app.nombre' | translate }}</strong>{{
+            'nosotros.parrafo1.trasNombre' | translate
+          }}
+          <strong class="nosotros__destacado">{{ 'nosotros.parrafo1.lugar' | translate }}</strong>
+          {{ 'nosotros.parrafo1.trasLugar' | translate }}
+          <strong class="nosotros__destacado">{{
+            'nosotros.parrafo1.pasiones' | translate
+          }}</strong>{{ 'nosotros.parrafo1.cierre' | translate }}
+        </p>
+        <p class="nosotros__parrafo">{{ 'nosotros.parrafo2' | translate }}</p>
+        <p class="nosotros__parrafo">{{ 'nosotros.parrafo3' | translate }}</p>
+        <p class="nosotros__frase">{{ 'nosotros.fraseDestacada' | translate }}</p>
+      </div>
+    </div>
+  </div>
+  <app-visor-imagen [imagenes]="imagenesVisor()" />
+</section>

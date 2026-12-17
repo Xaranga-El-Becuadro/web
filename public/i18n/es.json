@@ -1,0 +1,200 @@
+{
+  "app": {
+    "nombre": "Xaranga El Becuadro"
+  },
+  "seo": {
+    "titulo": "Xaranga El Becuadro | Charanga en Valencia para fiestas y eventos",
+    "descripcion": "Somos Xaranga El Becuadro, una charanga de Silla, Valencia. Ponemos música y diversión en Fallas, fiestas patronales, despedidas y eventos. ¡Contacta con nosotros!",
+    "imagenAlt": "Xaranga El Becuadro, la xaranga de Silla (Valencia)"
+  },
+  "nav": {
+    "etiqueta": "Navegación principal",
+    "inicio": "Inicio",
+    "nosotros": "Nosotros",
+    "servicios": "Servicios",
+    "galeria": "Galería",
+    "contratanos": "Contrátanos",
+    "abrirMenu": "Abrir menú",
+    "cerrarMenu": "Cerrar menú",
+    "logoAlt": "Logotipo de Xaranga El Becuadro"
+  },
+  "idioma": {
+    "etiqueta": "Idioma",
+    "es": "ES",
+    "ca": "VAL",
+    "nombre": {
+      "es": "Castellano",
+      "ca": "Valencià"
+    }
+  },
+  "multimedia": {
+    "imagenNoDisponible": "Imagen no disponible",
+    "videoNoDisponible": "Vídeo no disponible",
+    "cerrar": "Cerrar",
+    "anterior": "Imagen anterior",
+    "siguiente": "Imagen siguiente",
+    "ampliar": "Ampliar imagen",
+    "reproducir": "Reproducir vídeo",
+    "verEnYoutube": "Ver en YouTube (se abre en una pestaña nueva)",
+    "errorCarga": "No se ha podido cargar la imagen"
+  },
+  "inicio": {
+    "titulo": "Xaranga El Becuadro",
+    "videoTitulo": "Concurso de xarangas Cullera, parte 1"
+  },
+  "nosotros": {
+    "titulo": "¿Quiénes somos?",
+    "parrafo1": {
+      "inicio": "Somos",
+      "trasNombre": ", un grupo de jóvenes músicos de",
+      "lugar": "Silla (Valencia)",
+      "trasLugar": "que compartimos dos grandes pasiones:",
+      "pasiones": "la música y la fiesta",
+      "cierre": "."
+    },
+    "parrafo2": "Somos más de una decena de amigos que disfrutamos tocando juntos, recorriendo las calles y haciendo que la gente se lo pase tan bien como nosotros. Nuestra amistad, las ganas de pasarlo bien y la energía que ponemos en cada actuación son lo que nos caracteriza.",
+    "parrafo3": "Nos encanta estar cerca del público, cantar, bailar y convertir cada actuación en una experiencia para recordar.",
+    "fraseDestacada": "Porque si nosotros nos lo pasamos bien, tú también.",
+    "imagenAlt": "Fotografía de grupo de los músicos de Xaranga El Becuadro"
+  },
+  "servicios": {
+    "titulo": "¿Qué hacemos?",
+    "items": {
+      "fallas": {
+        "nombre": "Fallas",
+        "descripcion": "Despertàs, pasacalles y actos falleros. La mejor forma de disfrutar de las Fallas es con música en directo.",
+        "alt": "Actuación de Xaranga El Becuadro en Fallas"
+      },
+      "fiestasPatronales": {
+        "nombre": "Fiestas patronales",
+        "descripcion": "Recorremos las calles de pueblos y ciudades llevando la fiesta allá donde vamos.",
+        "alt": "Actuación de Xaranga El Becuadro en unas fiestas patronales"
+      },
+      "morosCristianos": {
+        "nombre": "Moros y Cristianos",
+        "descripcion": "Acompañamos a las comparsas y filàs durante sus celebraciones y actos festivos.",
+        "alt": "Actuación de Xaranga El Becuadro en Moros y Cristianos"
+      },
+      "semanaSanta": {
+        "nombre": "Semana Santa",
+        "descripcion": "Acompañamos procesiones y actos de Semana Santa con música cuidada y el respeto que merecen.",
+        "alt": "Actuación de Xaranga El Becuadro en Semana Santa"
+      },
+      "despedidas": {
+        "nombre": "Despedidas",
+        "descripcion": "Ponemos ritmo a vuestra despedida para que disfrutéis de un día inolvidable entre amigos.",
+        "alt": "Actuación de Xaranga El Becuadro en una despedida"
+      },
+      "eventosPrivados": {
+        "nombre": "Eventos privados",
+        "descripcion": "Cumpleaños, celebraciones, eventos de empresa y cualquier ocasión que merezca una buena fiesta.",
+        "alt": "Actuación de Xaranga El Becuadro en un evento privado"
+      }
+    },
+    "estilos": {
+      "titulo": "¿Qué tocamos?",
+      "items": {
+        "pop": "Pop",
+        "rock": "Rock",
+        "reggaeton": "Reguetón",
+        "pasodobles": "Pasodobles",
+        "tradicional": "Música tradicional",
+        "exitos": "Éxitos actuales"
+      }
+    }
+  },
+  "galeria": {
+    "titulo": "En directo",
+    "filtros": {
+      "etiqueta": "Filtrar contenido",
+      "todo": "Todo",
+      "imagen": "Fotografías",
+      "video": "Vídeos"
+    },
+    "verMas": "Ver más",
+    "mostrando": "Mostrando {{visibles}} de {{total}}",
+    "vacio": "No hay contenido para este filtro.",
+    "fotos": {
+      "actuacion01": "Fotografía de una actuación de Xaranga El Becuadro (1)",
+      "actuacion02": "Fotografía de una actuación de Xaranga El Becuadro (2)",
+      "actuacion03": "Fotografía de una actuación de Xaranga El Becuadro (3)",
+      "actuacion04": "Fotografía de una actuación de Xaranga El Becuadro (4)"
+    },
+    "videoConcurso": "Concurso de xarangas Cullera, parte 2",
+    "videoActuacion02": "Vídeo de una actuación de Xaranga El Becuadro (2)",
+    "videoActuacion03": "Vídeo de una actuación de Xaranga El Becuadro (3)",
+    "videoActuacion04": "Vídeo de una actuación de Xaranga El Becuadro (4)",
+    "instagram": {
+      "titulo": "¿Quieres ver más?",
+      "texto": "Síguenos en Instagram y entérate de nuestras próximas actuaciones.",
+      "boton": "Síguenos en Instagram",
+      "nuevaPestana": "Se abre en una pestaña nueva"
+    }
+  },
+  "contacto": {
+    "titulo": "¿Montamos una fiesta?",
+    "descripcion": "Cuéntanos qué tienes en mente y te prepararemos un presupuesto personalizado sin compromiso.",
+    "etiquetas": {
+      "nombre": "Nombre",
+      "tipoEvento": "Tipo de evento",
+      "fecha": "Fecha del evento",
+      "localidad": "Localidad",
+      "hora": "Hora de inicio",
+      "duracion": "Duración aproximada",
+      "observaciones": "Observaciones"
+    },
+    "placeholders": {
+      "observaciones": "Cuéntanos cualquier detalle adicional sobre tu evento..."
+    },
+    "seleccionar": "Selecciona una opción",
+    "obligatorios": "Los campos marcados con * son obligatorios.",
+    "tiposEvento": {
+      "otros": "Otros"
+    },
+    "duraciones": {
+      "por-determinar": "Por determinar",
+      "1h": "1 hora",
+      "1h30": "1 hora y media",
+      "2h": "2 horas",
+      "2h30": "2 horas y media",
+      "3h": "3 horas",
+      "4h": "4 horas",
+      "mas-4h": "Más de 4 horas"
+    },
+    "contador": "{{actual}} / {{max}} caracteres",
+    "errores": {
+      "prefijo": "Error:",
+      "requerido": "Este campo es obligatorio.",
+      "longitudMinima": "Escribe al menos {{min}} caracteres.",
+      "longitudMaxima": "No puede superar los {{max}} caracteres.",
+      "soloEspacios": "No puede contener solo espacios.",
+      "fechaInvalida": "Introduce una fecha válida.",
+      "fechaPasada": "La fecha no puede ser anterior a hoy.",
+      "opcionInvalida": "Elige una de las opciones de la lista."
+    },
+    "boton": "Solicitar presupuesto por WhatsApp",
+    "cancelar": "Cancelar",
+    "infoWhatsapp": "Se abrirá WhatsApp con tu solicitud preparada para enviar.",
+    "sinWhatsapp": "Ahora mismo no se puede abrir WhatsApp desde la web. Vuelve a intentarlo más tarde.",
+    "mensaje": {
+      "saludo": "¡Hola, Xaranga El Becuadro! 🎺",
+      "intro": "Me gustaría solicitar un presupuesto para una actuación.",
+      "nombre": "👤 Nombre:",
+      "evento": "🎉 Evento:",
+      "fecha": "📅 Fecha:",
+      "localidad": "📍 Localidad:",
+      "hora": "🕐 Hora de inicio:",
+      "duracion": "⏳ Duración:",
+      "observaciones": "📝 Observaciones:",
+      "porDeterminar": "Por determinar",
+      "despedida": "¡Muchas gracias!"
+    }
+  },
+  "whatsapp": {
+    "boton": "WhatsApp"
+  },
+  "pie": {
+    "derechos": "Todos los derechos reservados.",
+    "volverArriba": "Volver arriba"
+  }
+}

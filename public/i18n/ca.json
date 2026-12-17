@@ -1,0 +1,200 @@
+{
+  "app": {
+    "nombre": "Xaranga El Becuadro"
+  },
+  "seo": {
+    "titulo": "Xaranga El Becuadro | Xaranga a València per a festes i esdeveniments",
+    "descripcion": "Som Xaranga El Becuadro, una xaranga de Silla, València. Posem música i diversió a Falles, festes patronals, comiats i esdeveniments. Contacta amb nosaltres!",
+    "imagenAlt": "Xaranga El Becuadro, la xaranga de Silla (València)"
+  },
+  "nav": {
+    "etiqueta": "Navegació principal",
+    "inicio": "Inici",
+    "nosotros": "Nosaltres",
+    "servicios": "Serveis",
+    "galeria": "Galeria",
+    "contratanos": "Contracta'ns",
+    "abrirMenu": "Obrir menú",
+    "cerrarMenu": "Tancar menú",
+    "logoAlt": "Logotip de Xaranga El Becuadro"
+  },
+  "idioma": {
+    "etiqueta": "Idioma",
+    "es": "ES",
+    "ca": "VAL",
+    "nombre": {
+      "es": "Castellano",
+      "ca": "Valencià"
+    }
+  },
+  "multimedia": {
+    "imagenNoDisponible": "Imatge no disponible",
+    "videoNoDisponible": "Vídeo no disponible",
+    "cerrar": "Tancar",
+    "anterior": "Imatge anterior",
+    "siguiente": "Imatge següent",
+    "ampliar": "Ampliar la imatge",
+    "reproducir": "Reproduir el vídeo",
+    "verEnYoutube": "Veure en YouTube (s'obri en una pestanya nova)",
+    "errorCarga": "No s'ha pogut carregar la imatge"
+  },
+  "inicio": {
+    "titulo": "Xaranga El Becuadro",
+    "videoTitulo": "Concurs de xarangues Cullera, part 1"
+  },
+  "nosotros": {
+    "titulo": "Qui som?",
+    "parrafo1": {
+      "inicio": "Som",
+      "trasNombre": ", un grup de músics joves de",
+      "lugar": "Silla (València)",
+      "trasLugar": "que compartim dos grans passions:",
+      "pasiones": "la música i la festa",
+      "cierre": "."
+    },
+    "parrafo2": "Som més d'una desena d'amics que disfrutem tocant junts, recorrent els carrers i fent que la gent s'ho passe tan bé com nosaltres. La nostra amistat, les ganes de passar-ho bé i l'energia que posem en cada actuació són el que ens caracteritza.",
+    "parrafo3": "Ens encanta estar prop del públic, cantar, ballar i convertir cada actuació en una experiència per a recordar.",
+    "fraseDestacada": "Perquè si nosaltres ens ho passem bé, tu també.",
+    "imagenAlt": "Fotografia de grup dels músics de Xaranga El Becuadro"
+  },
+  "servicios": {
+    "titulo": "Què fem?",
+    "items": {
+      "fallas": {
+        "nombre": "Falles",
+        "descripcion": "Despertàs, passacarrers i actes fallers. La millor manera de gaudir de les Falles és amb música en directe.",
+        "alt": "Actuació de Xaranga El Becuadro a les Falles"
+      },
+      "fiestasPatronales": {
+        "nombre": "Festes patronals",
+        "descripcion": "Recorrem els carrers de pobles i ciutats portant la festa allà on anem.",
+        "alt": "Actuació de Xaranga El Becuadro en unes festes patronals"
+      },
+      "morosCristianos": {
+        "nombre": "Moros i Cristians",
+        "descripcion": "Acompanyem les comparses i filaes durant les seues celebracions i actes festius.",
+        "alt": "Actuació de Xaranga El Becuadro en Moros i Cristians"
+      },
+      "semanaSanta": {
+        "nombre": "Setmana Santa",
+        "descripcion": "Acompanyem processons i actes de Setmana Santa amb música acurada i el respecte que mereixen.",
+        "alt": "Actuació de Xaranga El Becuadro en Setmana Santa"
+      },
+      "despedidas": {
+        "nombre": "Despedides",
+        "descripcion": "Posem ritme a la vostra despedida perquè gaudiu d'un dia inoblidable entre amics.",
+        "alt": "Actuació de Xaranga El Becuadro en una despedida"
+      },
+      "eventosPrivados": {
+        "nombre": "Esdeveniments privats",
+        "descripcion": "Aniversaris, celebracions, esdeveniments d'empresa i qualsevol ocasió que meresca una bona festa.",
+        "alt": "Actuació de Xaranga El Becuadro en un esdeveniment privat"
+      }
+    },
+    "estilos": {
+      "titulo": "Què toquem?",
+      "items": {
+        "pop": "Pop",
+        "rock": "Rock",
+        "reggaeton": "Reguetó",
+        "pasodobles": "Pasdobles",
+        "tradicional": "Música tradicional",
+        "exitos": "Èxits actuals"
+      }
+    }
+  },
+  "galeria": {
+    "titulo": "En directe",
+    "filtros": {
+      "etiqueta": "Filtrar contingut",
+      "todo": "Tot",
+      "imagen": "Fotografies",
+      "video": "Vídeos"
+    },
+    "verMas": "Veure més",
+    "mostrando": "Mostrant {{visibles}} de {{total}}",
+    "vacio": "No hi ha contingut per a este filtre.",
+    "fotos": {
+      "actuacion01": "Fotografia d'una actuació de Xaranga El Becuadro (1)",
+      "actuacion02": "Fotografia d'una actuació de Xaranga El Becuadro (2)",
+      "actuacion03": "Fotografia d'una actuació de Xaranga El Becuadro (3)",
+      "actuacion04": "Fotografia d'una actuació de Xaranga El Becuadro (4)"
+    },
+    "videoConcurso": "Concurs de xarangues Cullera, part 2",
+    "videoActuacion02": "Vídeo d'una actuació de Xaranga El Becuadro (2)",
+    "videoActuacion03": "Vídeo d'una actuació de Xaranga El Becuadro (3)",
+    "videoActuacion04": "Vídeo d'una actuació de Xaranga El Becuadro (4)",
+    "instagram": {
+      "titulo": "Vols vore'n més?",
+      "texto": "Seguix-nos en Instagram i assabenta't de les nostres pròximes actuacions.",
+      "boton": "Seguix-nos en Instagram",
+      "nuevaPestana": "S'obri en una pestanya nova"
+    }
+  },
+  "contacto": {
+    "titulo": "Muntem una festa?",
+    "descripcion": "Conta'ns què tens en ment i et prepararem un pressupost personalitzat sense compromís.",
+    "etiquetas": {
+      "nombre": "Nom",
+      "tipoEvento": "Tipus d'esdeveniment",
+      "fecha": "Data de l'esdeveniment",
+      "localidad": "Localitat",
+      "hora": "Hora d'inici",
+      "duracion": "Duració aproximada",
+      "observaciones": "Observacions"
+    },
+    "placeholders": {
+      "observaciones": "Conta'ns qualsevol detall addicional sobre el teu esdeveniment..."
+    },
+    "seleccionar": "Selecciona una opció",
+    "obligatorios": "Els camps marcats amb * són obligatoris.",
+    "tiposEvento": {
+      "otros": "Altres"
+    },
+    "duraciones": {
+      "por-determinar": "Per determinar",
+      "1h": "1 hora",
+      "1h30": "1 hora i mitja",
+      "2h": "2 hores",
+      "2h30": "2 hores i mitja",
+      "3h": "3 hores",
+      "4h": "4 hores",
+      "mas-4h": "Més de 4 hores"
+    },
+    "contador": "{{actual}} / {{max}} caràcters",
+    "errores": {
+      "prefijo": "Error:",
+      "requerido": "Aquest camp és obligatori.",
+      "longitudMinima": "Escriu almenys {{min}} caràcters.",
+      "longitudMaxima": "No pot superar els {{max}} caràcters.",
+      "soloEspacios": "No pot contindre només espais.",
+      "fechaInvalida": "Introdueix una data vàlida.",
+      "fechaPasada": "La data no pot ser anterior a hui.",
+      "opcionInvalida": "Tria una de les opcions de la llista."
+    },
+    "boton": "Sol·licitar pressupost per WhatsApp",
+    "cancelar": "Cancel·lar",
+    "infoWhatsapp": "S'obrirà WhatsApp amb la teua sol·licitud preparada per a enviar.",
+    "sinWhatsapp": "Ara mateix no es pot obrir WhatsApp des del web. Torna-ho a provar més tard.",
+    "mensaje": {
+      "saludo": "Hola, Xaranga El Becuadro! 🎺",
+      "intro": "M'agradaria sol·licitar un pressupost per a una actuació.",
+      "nombre": "👤 Nom:",
+      "evento": "🎉 Esdeveniment:",
+      "fecha": "📅 Data:",
+      "localidad": "📍 Localitat:",
+      "hora": "🕐 Hora d'inici:",
+      "duracion": "⏳ Duració:",
+      "observaciones": "📝 Observacions:",
+      "porDeterminar": "Per determinar",
+      "despedida": "Moltes gràcies!"
+    }
+  },
+  "whatsapp": {
+    "boton": "WhatsApp"
+  },
+  "pie": {
+    "derechos": "Tots els drets reservats.",
+    "volverArriba": "Tornar amunt"
+  }
+}
