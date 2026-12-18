@@ -14,7 +14,7 @@ description: Proceso de contratación de una actuación mediante formulario y Wh
 - Nombre (obligatorio, de 2 a 80 caracteres).
 - Tipo de evento (obligatorio): los seis [servicios](/agents_wiki/dominio/servicios.md) y «Otros».
 - Fecha del evento (obligatoria, desde hoy y en un día que no esté ocupado). Se escribe o se elige en el calendario de disponibilidad.
-- Duración (obligatoria): horas (de 0 a 24) y minutos (de 10 en 10), de 30 minutos a 24 horas. Más de 24 horas no se calcula: se consulta por WhatsApp.
+- Duración (obligatoria): un desplegable de 30 minutos a 24 horas de 10 en 10 minutos, más una última opción «Más de 24 horas», que no se calcula y se consulta por WhatsApp.
 - Hora de inicio (obligatoria): se elige en un desplegable con solo las horas compatibles con las actuaciones ya acordadas, cada 10 minutos y agrupadas en madrugada, mañana, tarde y noche. Hasta tener fecha y duración válidas no se puede elegir.
 - Localidad (obligatoria, de 2 a 100 caracteres).
 - Observaciones (opcional, hasta 500 caracteres; sin ellas el apartado no aparece en el mensaje).

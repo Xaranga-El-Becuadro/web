@@ -36,6 +36,15 @@ describe('Contacto', () => {
     await fixture.whenStable();
   };
 
+  /** Elige una duración por el texto de su opción, p. ej. «2 h 30 min». */
+  const elegirDuracion = async (texto: string) => {
+    const lista = campo<HTMLSelectElement>('duracion');
+    const opcion = [...lista.options].find((o) => o.textContent?.trim() === texto)!;
+    lista.value = opcion.value;
+    lista.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+  };
+
   const tocar = async (nombre: string) => {
     campo(nombre).dispatchEvent(new Event('blur'));
     await fixture.whenStable();
@@ -51,7 +60,7 @@ describe('Contacto', () => {
     await escribir('tipoEvento', 'fallas');
     await escribir('fecha', FUTURO);
     await escribir('localidad', 'Silla');
-    await escribir('duracionHoras', '2');
+    await elegirDuracion('2 h');
     await escribir('hora', '18:30');
   };
 
@@ -89,10 +98,10 @@ describe('Contacto', () => {
       expect(elemento.textContent).toContain(es.contacto.descripcion);
     });
 
-    it('no muestra ningún error y la duración empieza vacía', () => {
+    it('no muestra ningún error y la duración empieza sin elegir', () => {
       expect(elemento.querySelectorAll('[id$="-error"]').length).toBe(0);
       expect(elemento.querySelectorAll('[aria-invalid]').length).toBe(0);
-      expect(campo<HTMLInputElement>('duracionHoras').value).toBe('');
+      expect(formulario().controls.duracion.value).toBeNull();
     });
 
     it('el atributo min de la fecha es hoy en local', () => {
@@ -102,7 +111,7 @@ describe('Contacto', () => {
     it('cada campo tiene una etiqueta cuyo for coincide con su id', () => {
       const etiquetas = [...elemento.querySelectorAll('label')];
 
-      expect(etiquetas.length).toBe(8);
+      expect(etiquetas.length).toBe(7);
       for (const etiqueta of etiquetas) {
         const id = etiqueta.getAttribute('for')!;
         expect(elemento.querySelectorAll(`#${id}`).length).toBe(1);
@@ -110,14 +119,7 @@ describe('Contacto', () => {
     });
 
     it('los obligatorios llevan required y aria-required y los opcionales no', () => {
-      for (const nombre of [
-        'nombre',
-        'tipoEvento',
-        'fecha',
-        'duracionHoras',
-        'hora',
-        'localidad',
-      ]) {
+      for (const nombre of ['nombre', 'tipoEvento', 'fecha', 'duracion', 'hora', 'localidad']) {
         expect(campo(nombre).getAttribute('aria-required')).toBe('true');
       }
       for (const nombre of ['observaciones']) {
@@ -395,7 +397,7 @@ describe('Contacto', () => {
       ]) {
         expect(campo<HTMLInputElement>(nombre).value).toBe('');
       }
-      expect(campo<HTMLInputElement>('duracionHoras').value).toBe('');
+      expect(formulario().controls.duracion.value).toBeNull();
       expect(elemento.querySelectorAll('[id$="-error"]').length).toBe(0);
       expect(abrir).not.toHaveBeenCalled();
     });
@@ -505,7 +507,7 @@ describe('Contacto', () => {
       await escribir('nombre', 'Ana');
       await escribir('tipoEvento', 'fallas');
       await escribir('localidad', 'Silla');
-      await escribir('duracionHoras', '2');
+      await elegirDuracion('2 h');
     };
 
     const montarCalendario = async () => {
@@ -767,16 +769,13 @@ describe('Contacto', () => {
         expect(select().matches(':disabled')).toBe(true);
       });
 
-      it('con una duración inválida no pide nada: 0 min, menos de 30 y más de 24 h', async () => {
+      it('con una duración sin elegir o de más de 24 h no pide nada', async () => {
         await cargar('2027-03');
         dia('2027-03-20').click();
-        for (const horas of ['0', '25', '-1', '1.5']) {
-          await escribir('duracionHoras', horas);
-          await esperar();
-          nadaPedido();
-        }
-        formulario().controls.duracionMinutos.setValue(20);
-        await escribir('duracionHoras', '0');
+        await fixture.whenStable();
+        await esperar();
+        nadaPedido();
+        await elegirDuracion('Más de 24 horas');
         await esperar();
         nadaPedido();
       });
@@ -814,8 +813,8 @@ describe('Contacto', () => {
         await cargar('2027-03');
         dia('2027-03-20').click();
         await rellenarSinFecha();
-        for (const horas of ['3', '1', '4']) {
-          await escribir('duracionHoras', horas);
+        for (const duracion of ['3 h', '1 h', '4 h']) {
+          await elegirDuracion(duracion);
           vi.advanceTimersByTime(100);
         }
         expect(horarios()).toHaveLength(0);
@@ -833,7 +832,7 @@ describe('Contacto', () => {
         await esperar();
         const vieja = http.expectOne((r) => r.url === URL_HORARIOS);
 
-        await escribir('duracionHoras', '3');
+        await elegirDuracion('3 h');
         await esperar();
         const nueva = http.expectOne((r) => r.url === URL_HORARIOS);
 
@@ -907,7 +906,7 @@ describe('Contacto', () => {
         await conHoras();
         await escribir('hora', '18:30');
 
-        await escribir('duracionHoras', '3');
+        await elegirDuracion('3 h');
         await responder(180, ['10:00', '18:30']);
 
         expect(select().value).toBe('18:30');
@@ -919,7 +918,7 @@ describe('Contacto', () => {
         await conHoras();
         await escribir('hora', '18:30');
 
-        await escribir('duracionHoras', '4');
+        await elegirDuracion('4 h');
         await responder(240, ['10:00']);
 
         expect(select().value).toBe('');
@@ -1081,12 +1080,12 @@ describe('Contacto', () => {
           await cargar('2027-03');
           dia('2027-03-20').click();
           await rellenarSinFecha();
-          await escribir('duracionHoras', '25');
+          await elegirDuracion('Más de 24 horas');
         });
 
         it('da error de duración máxima y ofrece la consulta por WhatsApp', async () => {
-          await tocar('duracionHoras');
-          expect(textoError('duracionHoras')).toContain(es.contacto.errores.duracionExcesiva);
+          await tocar('duracion');
+          expect(textoError('duracion')).toContain(es.contacto.errores.duracionExcesiva);
           expect(elemento.querySelector('.contacto__consulta')?.textContent).toContain(
             es.contacto.duracion.masDe24,
           );
@@ -1095,13 +1094,13 @@ describe('Contacto', () => {
           nadaPedido();
         });
 
-        it('la consulta envía «más de 24 horas» con la duración escrita', async () => {
+        it('la consulta envía «más de 24 horas» sin duración', async () => {
           botonConsulta().click();
           await fixture.whenStable();
 
           expect(abrir).toHaveBeenCalledTimes(1);
           expect(mensaje()).toContain('⚠️ Consulta excepcional: más de 24 horas');
-          expect(mensaje()).toContain('⏳ Duración: 25 h');
+          expect(mensaje()).toContain('⏳ Duración: Por determinar');
         });
 
         it('el botón de enviar sigue sin enviar nada', async () => {
@@ -1110,7 +1109,7 @@ describe('Contacto', () => {
         });
 
         it('con 24 h justas ya no hay aviso', async () => {
-          await escribir('duracionHoras', '24');
+          await elegirDuracion('24 h');
           expect(elemento.querySelector('.contacto__consulta')).toBeNull();
         });
       });
@@ -1125,7 +1124,7 @@ describe('Contacto', () => {
             .click();
           await fixture.whenStable();
 
-          expect(campo<HTMLInputElement>('duracionHoras').value).toBe('');
+          expect(formulario().controls.duracion.value).toBeNull();
           expect(select().value).toBe('');
           expect(select().matches(':disabled')).toBe(true);
           expect(resumen()).toBeUndefined();
@@ -1138,7 +1137,7 @@ describe('Contacto', () => {
           await enviar();
 
           expect(abrir).toHaveBeenCalledTimes(1);
-          expect(campo<HTMLInputElement>('duracionHoras').value).toBe('');
+          expect(formulario().controls.duracion.value).toBeNull();
           expect(select().value).toBe('');
           expect(resumen()).toBeUndefined();
         });

@@ -92,25 +92,14 @@ export function opcionDe(ids: readonly string[]): ValidatorFn {
 }
 
 /**
- * Minutos totales de una duración en horas (vacío cuenta como 0) y minutos, o `null` si las horas
- * no son un entero no negativo.
+ * Duración en minutos entre la mínima y las 24 h, múltiplo del paso. Sin elegir o fuera de ese
+ * rango por abajo es `duracionInvalida`; más de 24 h es `duracionExcesiva`, que se consulta por
+ * WhatsApp.
  */
-export function minutosDeDuracion(horas: unknown, minutos: number): number | null {
-  const h = horas === null || horas === undefined || horas === '' ? 0 : horas;
-  if (typeof h !== 'number' || !Number.isInteger(h) || h < 0) {
-    return null;
-  }
-  return h * 60 + minutos;
-}
-
-/**
- * Duración (en el control de las horas, con los minutos de `minutos()`) entre la mínima y las 24 h,
- * múltiplo del paso. Más de 24 h es `duracionExcesiva`, que se consulta por WhatsApp.
- */
-export function duracionValida(minutos: () => number): ValidatorFn {
+export function duracionValida(): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
-    const total = minutosDeDuracion(control.value, minutos());
-    if (total === null) {
+    const total = control.value as unknown;
+    if (typeof total !== 'number' || !Number.isInteger(total)) {
       return { duracionInvalida: true };
     }
     if (total > REGLAS_CLIENTE.duracionMaximaMin) {

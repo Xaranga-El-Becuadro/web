@@ -17,14 +17,21 @@ export const LIMITES = {
   nombre: { min: 2, max: 80 },
   localidad: { min: 2, max: 100 },
   observaciones: { max: 500 },
-  duracionHoras: { min: 0, max: REGLAS_CLIENTE.duracionMaximaMin / 60 },
 } as const;
 
-/** Minutos que ofrece el selector de la duración: 0, 10, … 50. */
-export const OPCIONES_MINUTOS: readonly number[] = Array.from(
-  { length: 60 / REGLAS_CLIENTE.pasoMin },
-  (_, i) => i * REGLAS_CLIENTE.pasoMin,
+/** Duraciones del desplegable, de la mínima a la máxima en pasos de `pasoMin` (en minutos). */
+export const OPCIONES_DURACION: readonly number[] = Array.from(
+  {
+    length:
+      (REGLAS_CLIENTE.duracionMaximaMin - REGLAS_CLIENTE.duracionMinimaMin) /
+        REGLAS_CLIENTE.pasoMin +
+      1,
+  },
+  (_, i) => REGLAS_CLIENTE.duracionMinimaMin + i * REGLAS_CLIENTE.pasoMin,
 );
+
+/** Valor de la opción «Más de 24 horas»: no se calcula y se consulta por WhatsApp. */
+export const DURACION_MAS_24H = REGLAS_CLIENTE.duracionMaximaMin + REGLAS_CLIENTE.pasoMin;
 
 /** Franjas del desplegable con su primera hora (`HH:mm`), en orden. La última llega a las 23:50. */
 export const FRANJAS = [
@@ -39,8 +46,7 @@ export const ORDEN_CAMPOS = [
   'nombre',
   'tipoEvento',
   'fecha',
-  'duracionHoras',
-  'duracionMinutos',
+  'duracion',
   'hora',
   'localidad',
   'observaciones',

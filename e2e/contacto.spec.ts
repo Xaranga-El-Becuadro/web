@@ -1,16 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 const ANCHOS = [320, 375, 425, 768, 1024, 1440, 1920];
-const CAMPOS = [
-  'nombre',
-  'tipoEvento',
-  'fecha',
-  'duracionHoras',
-  'duracionMinutos',
-  'hora',
-  'localidad',
-  'observaciones',
-];
+const CAMPOS = ['nombre', 'tipoEvento', 'fecha', 'duracion', 'hora', 'localidad', 'observaciones'];
 
 // Los campos van en dos columnas si caben dos de al menos 15 rem (240 px) con su separación de
 // 24 px (`--space-5`); si no, en una.
@@ -21,7 +12,7 @@ const rellenarValido = async (page: import('@playwright/test').Page) => {
   await page.locator('#contacto-tipoEvento').selectOption('fallas');
   // 2099 queda fuera de la ventana del calendario: no se puede comprobar y la hora se escribe a mano.
   await page.locator('#contacto-fecha').fill('2099-06-15');
-  await page.locator('#contacto-duracionHoras').fill('2');
+  await page.locator('#contacto-duracion').selectOption({ label: '2 h' });
   await page.locator('#contacto-hora').fill('18:30');
   await page.locator('#contacto-localidad').fill('Silla');
 };
@@ -53,9 +44,7 @@ for (const ancho of ANCHOS) {
           return { campo, x: Math.round(caja.x), y: Math.round(caja.y) };
         }),
       );
-      const sinObservaciones = cajas.filter(
-        (c) => c.campo !== 'observaciones' && c.campo !== 'duracionMinutos',
-      );
+      const sinObservaciones = cajas.filter((c) => c.campo !== 'observaciones');
 
       expect(new Set(sinObservaciones.map((c) => c.x)).size).toBe(columnasCampos(anchoCampos));
       const ordenados = [...cajas]

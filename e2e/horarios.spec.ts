@@ -2,16 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 const ANCHOS = [320, 375, 425, 768, 1024, 1440, 1920];
 const DIA = '.calendario__dia[data-fecha]';
-const CAMPOS = [
-  'nombre',
-  'tipoEvento',
-  'fecha',
-  'duracionHoras',
-  'duracionMinutos',
-  'hora',
-  'localidad',
-  'observaciones',
-];
+const CAMPOS = ['nombre', 'tipoEvento', 'fecha', 'duracion', 'hora', 'localidad', 'observaciones'];
 
 /** Va a Contacto y espera a que el calendario, cargado con @defer, tenga días. */
 const verContacto = async (page: Page, ruta = '/') => {
@@ -36,9 +27,9 @@ const elegirDia = async (page: Page, estado: 'disponible' | 'parcial') => {
   return fecha;
 };
 
-const duracion = async (page: Page, horas: string, minutos = '0') => {
-  await page.locator('#contacto-duracionHoras').fill(horas);
-  await page.locator('#contacto-duracionMinutos').selectOption({ label: minutos.padStart(2, '0') });
+/** Elige la duración por el texto de su opción, p. ej. «2 h 30 min». */
+const duracion = async (page: Page, texto: string) => {
+  await page.locator('#contacto-duracion').selectOption({ label: texto });
 };
 
 const rellenarContacto = async (page: Page) => {
@@ -52,9 +43,7 @@ const ayuda = (page: Page) => page.locator('#contacto-hora-ayuda');
 
 test.describe('horarios: orden y diseño', () => {
   for (const ancho of ANCHOS) {
-    test(`a ${ancho} px: sin scroll horizontal, horas y minutos en la misma fila y orden del diseño`, async ({
-      page,
-    }) => {
+    test(`a ${ancho} px: sin scroll horizontal y orden del diseño`, async ({ page }) => {
       await page.setViewportSize({ width: ancho, height: 900 });
       await verContacto(page);
 
@@ -69,10 +58,6 @@ test.describe('horarios: orden y diseño', () => {
           return { campo, x: Math.round(caja.x), y: Math.round(caja.y / 4), ancho: caja.width };
         }),
       );
-      const horas = cajas.find((c) => c.campo === 'duracionHoras')!;
-      const minutos = cajas.find((c) => c.campo === 'duracionMinutos')!;
-      expect(Math.abs(horas.y - minutos.y)).toBeLessThanOrEqual(1);
-      expect(minutos.x).toBeGreaterThan(horas.x);
       for (const c of cajas) expect(c.x + c.ancho).toBeLessThanOrEqual(ancho);
 
       const ordenados = [...cajas].sort((a, b) => a.y - b.y || a.x - b.x).map((c) => c.campo);
@@ -102,7 +87,7 @@ test.describe('horarios: comportamiento', () => {
     await elegirDia(page, 'disponible');
     await expect(hora(page)).toBeDisabled();
 
-    await duracion(page, '2');
+    await duracion(page, '2 h');
 
     await expect(hora(page)).toBeEnabled();
     await expect(ayuda(page)).toHaveText('144 horas disponibles');
@@ -120,13 +105,13 @@ test.describe('horarios: comportamiento', () => {
   test('cambiar la duración recalcula las horas: un día parcial las recorta', async ({ page }) => {
     await verContacto(page);
     await elegirDia(page, 'parcial');
-    await duracion(page, '0', '30');
+    await duracion(page, '30 min');
     await expect(hora(page)).toBeEnabled();
     const corta = await page.locator('#contacto-hora option').count();
     await expect(page.locator('#contacto-hora option[value="10:00"]')).toHaveCount(1);
     await expect(page.locator('#contacto-hora option[value="10:10"]')).toHaveCount(0);
 
-    await duracion(page, '3');
+    await duracion(page, '3 h');
 
     await expect(page.locator('#contacto-hora option[value="07:30"]')).toHaveCount(1);
     await expect(page.locator('#contacto-hora option[value="07:40"]')).toHaveCount(0);
@@ -138,7 +123,7 @@ test.describe('horarios: comportamiento', () => {
   }) => {
     await verContacto(page);
     await elegirDia(page, 'disponible');
-    await duracion(page, '2');
+    await duracion(page, '2 h');
     await expect(hora(page)).toBeEnabled();
 
     await hora(page).selectOption('18:30');
@@ -156,11 +141,11 @@ test.describe('horarios: comportamiento', () => {
   test('si la hora elegida deja de estar disponible, se vacía y se avisa', async ({ page }) => {
     await verContacto(page);
     await elegirDia(page, 'parcial');
-    await duracion(page, '0', '30');
+    await duracion(page, '30 min');
     await expect(hora(page)).toBeEnabled();
     await hora(page).selectOption('09:00');
 
-    await duracion(page, '5');
+    await duracion(page, '5 h');
 
     await expect(page.locator('.contacto__aviso[role="status"]')).toContainText(
       'ya no está disponible',
@@ -174,7 +159,7 @@ test.describe('horarios: comportamiento', () => {
     await elegirDia(page, 'parcial');
     await rellenarContacto(page);
 
-    await duracion(page, '21');
+    await duracion(page, '21 h');
 
     const consulta = page.locator('.contacto__consulta');
     await expect(consulta).toContainText('No tenemos horarios disponibles');
@@ -192,14 +177,13 @@ test.describe('horarios: comportamiento', () => {
     await elegirDia(page, 'disponible');
     await rellenarContacto(page);
 
-    await duracion(page, '25');
-    await page.locator('#contacto-duracionHoras').blur();
+    await duracion(page, 'Más de 24 horas');
+    await page.locator('#contacto-duracion').focus();
+    await page.locator('#contacto-duracion').blur();
 
-    await expect(page.locator('#contacto-duracionHoras-error')).toContainText(
-      'máxima es de 24 horas',
-    );
+    await expect(page.locator('#contacto-duracion-error')).toContainText('máxima es de 24 horas');
     const consulta = page.locator('.contacto__consulta');
-    await expect(consulta).toContainText('¿Más de 24 h?');
+    await expect(consulta).toContainText('Más de 24 horas no se calcula');
     const peticion = page.context().waitForEvent('request', (r) => r.url().includes('wa.me'));
     await consulta.getByRole('button', { name: 'Consultar por WhatsApp' }).click();
     expect(decodeURIComponent((await peticion).url())).toContain(
@@ -214,7 +198,7 @@ test.describe('horarios: comportamiento', () => {
       .last()
       .click();
     await rellenarContacto(page);
-    await duracion(page, '2');
+    await duracion(page, '2 h');
 
     await expect(hora(page)).toHaveAttribute('type', 'time');
     await expect(hora(page)).toHaveAttribute('step', '600');
@@ -232,7 +216,7 @@ test.describe('horarios: comportamiento', () => {
     await verContacto(page);
     await elegirDia(page, 'disponible');
     await rellenarContacto(page);
-    await duracion(page, '2');
+    await duracion(page, '2 h');
     await expect(hora(page)).toBeEnabled();
 
     await page.getByRole('button', { name: /Solicitar presupuesto/ }).click();
@@ -245,26 +229,23 @@ test.describe('horarios: comportamiento', () => {
     await verContacto(page);
     await page.getByRole('button', { name: 'VAL, Valencià' }).click();
 
-    await expect(page.locator('#contacto fieldset legend')).toContainText('Duració');
-    await expect(page.locator('label[for="contacto-duracionHoras"]')).toHaveText('Hores');
+    await expect(page.locator('label[for="contacto-duracion"]')).toContainText('Duració');
     await expect(ayuda(page)).toHaveText('Tria primer la data i la duració');
   });
 
-  test('con el teclado se recorre horas, minutos y hora, y la hora bloqueada se salta', async ({
+  test('con el teclado se pasa de la duración a la hora, y la hora bloqueada se salta', async ({
     page,
   }) => {
     await verContacto(page);
-    await page.locator('#contacto-duracionHoras').focus();
-    await page.keyboard.press('Tab');
-    await expect(page.locator('#contacto-duracionMinutos')).toBeFocused();
+    await page.locator('#contacto-duracion').focus();
     await page.keyboard.press('Tab');
     // La hora sigue bloqueada: el foco salta a la localidad.
     await expect(page.locator('#contacto-localidad')).toBeFocused();
 
     await elegirDia(page, 'disponible');
-    await duracion(page, '2');
+    await duracion(page, '2 h');
     await expect(hora(page)).toBeEnabled();
-    await page.locator('#contacto-duracionMinutos').focus();
+    await page.locator('#contacto-duracion').focus();
     await page.keyboard.press('Tab');
     await expect(hora(page)).toBeFocused();
   });

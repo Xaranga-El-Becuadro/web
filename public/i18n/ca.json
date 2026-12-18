@@ -149,9 +149,9 @@
     },
     "duracion": {
       "leyenda": "Duració",
-      "horas": "Hores",
-      "minutos": "Minuts",
-      "masDe24": "Més de 24 h? Escriu-nos per WhatsApp"
+      "masDe24": "Més de 24 hores no es calcula: escriu-nos per WhatsApp i ho estudiarem.",
+      "elige": "Tria la duració",
+      "mas24h": "Més de 24 hores"
     },
     "hora": {
       "elige": "Tria una hora",
@@ -192,7 +192,7 @@
       "fechaPasada": "La data no pot ser anterior a hui.",
       "fechaOcupada": "Eixa data no està disponible. Tria un altre dia.",
       "opcionInvalida": "Tria una de les opcions de la llista.",
-      "duracionInvalida": "La duració mínima és de 30 minuts.",
+      "duracionInvalida": "Tria una duració.",
       "duracionExcesiva": "La duració màxima és de 24 hores.",
       "horaNoDisponible": "Tria una hora disponible de la llista.",
       "horaInvalida": "Escriu una hora vàlida (HH:mm).",

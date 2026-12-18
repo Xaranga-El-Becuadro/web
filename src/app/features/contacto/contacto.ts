@@ -19,7 +19,13 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { debounceTime, distinctUntilChanged, EMPTY, map, switchMap, tap } from 'rxjs';
 import { TELEFONO_WHATSAPP } from '@core/config/contacto.config';
 import { Calendario } from './calendario/calendario';
-import { LIMITES, OPCIONES_MINUTOS, ORDEN_CAMPOS, TIPOS_EVENTO } from './contacto.data';
+import {
+  DURACION_MAS_24H,
+  LIMITES,
+  OPCIONES_DURACION,
+  ORDEN_CAMPOS,
+  TIPOS_EVENTO,
+} from './contacto.data';
 import {
   CampoFormulario,
   ConsultaExcepcional,
@@ -34,7 +40,6 @@ import {
   fechaDisponible,
   horaDisponible,
   hoyLocal,
-  minutosDeDuracion,
   opcionDe,
   textoRequerido,
 } from './contacto.validadores';
@@ -109,10 +114,10 @@ export class Contacto {
 
   protected readonly limites = LIMITES;
   protected readonly tiposEvento = TIPOS_EVENTO;
-  protected readonly opcionesMinutos = OPCIONES_MINUTOS;
+  protected readonly opcionesDuracion = OPCIONES_DURACION;
+  protected readonly duracionMas24h = DURACION_MAS_24H;
+  protected readonly formatearDuracion = formatearDuracion;
   protected readonly fechaMinima = hoyLocal();
-
-  private readonly duracionMinutos = this.fb.control(0);
 
   protected readonly formulario = this.fb.group<FormularioContacto>({
     nombre: this.fb.control('', textoRequerido(LIMITES.nombre.min, LIMITES.nombre.max)),
@@ -125,11 +130,7 @@ export class Contacto {
       fechaDesdeHoy(),
       fechaDisponible((fecha) => this.disponibilidad.estadoDeFecha(fecha)),
     ]),
-    duracionHoras: this.fb.control<number | null>(
-      null,
-      duracionValida(() => this.duracionMinutos.value),
-    ),
-    duracionMinutos: this.duracionMinutos,
+    duracion: this.fb.control<number | null>(null, duracionValida()),
     hora: this.fb.control(
       '',
       horaDisponible(() => this.contextoHora()),
@@ -155,11 +156,11 @@ export class Contacto {
   /** Última respuesta de la API, con la consulta a la que corresponde. */
   private readonly resultado = signal<Resultado | null>(null);
 
-  /** Minutos de la duración, o `null` si las horas no son un entero. */
+  /** Minutos de la duración si es válida; null sin elegir o con más de 24 h. */
   private readonly duracionTotal = computed(() => {
     this.eventos();
-    const { duracionHoras, duracionMinutos } = this.formulario.controls;
-    return minutosDeDuracion(duracionHoras.value, duracionMinutos.value);
+    const { duracion } = this.formulario.controls;
+    return duracion.valid ? duracion.value : null;
   });
 
   private readonly fechaValida = computed(() => {
@@ -170,7 +171,7 @@ export class Contacto {
 
   private readonly duracionCorrecta = computed(() => {
     this.eventos();
-    return this.formulario.controls.duracionHoras.valid && this.duracionTotal() !== null;
+    return this.duracionTotal() !== null;
   });
 
   /** Qué se sabe de la fecha elegida: sin datos del mes, esperándolos o con su estado. */
@@ -226,7 +227,7 @@ export class Contacto {
   /** Motivo por el que se ofrece consultar por WhatsApp en lugar de elegir una hora. */
   protected readonly consultaPosible = computed<ConsultaExcepcional | null>(() => {
     this.eventos();
-    if (this.formulario.controls.duracionHoras.errors?.['duracionExcesiva']) return 'mas-24h';
+    if (this.formulario.controls.duracion.errors?.['duracionExcesiva']) return 'mas-24h';
     return this.sinHoras() ? 'sin-horas' : null;
   });
 
@@ -249,11 +250,6 @@ export class Contacto {
   });
 
   constructor() {
-    // Los minutos cambian el total de la duración, que se valida en el control de las horas.
-    this.duracionMinutos.valueChanges
-      .pipe(takeUntilDestroyed())
-      .subscribe(() => this.formulario.controls.duracionHoras.updateValueAndValidity());
-
     // Elegir una hora la da por buena: el aviso de hora descartada ya no aplica.
     this.formulario.controls.hora.valueChanges
       .pipe(takeUntilDestroyed())
@@ -386,7 +382,8 @@ export class Contacto {
       fecha: valor.fecha,
       localidad: valor.localidad,
       hora: valor.hora,
-      duracionMin: minutosDeDuracion(valor.duracionHoras, valor.duracionMinutos) ?? 0,
+      // Sin duración válida (sin elegir o más de 24 h) no se manda: sale «Por determinar».
+      duracionMin: this.duracionTotal() ?? 0,
       observaciones: valor.observaciones,
       consulta,
     };

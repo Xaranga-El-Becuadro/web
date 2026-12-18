@@ -82,56 +82,35 @@
           <ng-container *ngTemplateOutlet="errorTpl; context: { campo: 'fecha' }" />
         </div>
 
-        <fieldset class="contacto__campo contacto__grupo">
-          <legend>
+        <div class="contacto__campo">
+          <label for="contacto-duracion">
             {{ 'contacto.duracion.leyenda' | translate }}
             <span aria-hidden="true">*</span>
-          </legend>
-          <div class="contacto__duracion">
-            <div class="contacto__campo">
-              <label for="contacto-duracionHoras">{{
-                'contacto.duracion.horas' | translate
-              }}</label>
-              <input
-                id="contacto-duracionHoras"
-                class="c-input c-input--on-accent"
-                [class.c-input--invalid]="error('duracionHoras')"
-                type="number"
-                inputmode="numeric"
-                formControlName="duracionHoras"
-                [attr.min]="limites.duracionHoras.min"
-                [attr.step]="1"
-                required
-                aria-required="true"
-                [attr.aria-invalid]="error('duracionHoras') ? 'true' : null"
-                [attr.aria-describedby]="
-                  error('duracionHoras') ? 'contacto-duracionHoras-error' : null
-                "
-              />
-            </div>
-            <div class="contacto__campo">
-              <label for="contacto-duracionMinutos">
-                {{ 'contacto.duracion.minutos' | translate }}
-              </label>
-              <select
-                id="contacto-duracionMinutos"
-                class="c-select c-select--on-accent"
-                formControlName="duracionMinutos"
-              >
-                @for (minutos of opcionesMinutos; track minutos) {
-                  <option [ngValue]="minutos">{{ minutos < 10 ? '0' + minutos : minutos }}</option>
-                }
-              </select>
-            </div>
-          </div>
-          <ng-container *ngTemplateOutlet="errorTpl; context: { campo: 'duracionHoras' }" />
+          </label>
+          <select
+            id="contacto-duracion"
+            class="c-select c-select--on-accent"
+            [class.c-select--invalid]="error('duracion')"
+            formControlName="duracion"
+            required
+            aria-required="true"
+            [attr.aria-invalid]="error('duracion') ? 'true' : null"
+            [attr.aria-describedby]="error('duracion') ? 'contacto-duracion-error' : null"
+          >
+            <option [ngValue]="null">{{ 'contacto.duracion.elige' | translate }}</option>
+            @for (minutos of opcionesDuracion; track minutos) {
+              <option [ngValue]="minutos">{{ formatearDuracion(minutos) }}</option>
+            }
+            <option [ngValue]="duracionMas24h">{{ 'contacto.duracion.mas24h' | translate }}</option>
+          </select>
+          <ng-container *ngTemplateOutlet="errorTpl; context: { campo: 'duracion' }" />
           @if (consultaPosible() === 'mas-24h') {
             <div class="contacto__consulta" role="status">
               <p class="contacto__consulta-texto">{{ 'contacto.duracion.masDe24' | translate }}</p>
               <ng-container *ngTemplateOutlet="consultaTpl" />
             </div>
           }
-        </fieldset>
+        </div>
 
         <div class="contacto__campo">
           <label for="contacto-hora">

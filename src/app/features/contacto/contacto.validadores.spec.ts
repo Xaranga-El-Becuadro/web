@@ -6,7 +6,6 @@ import {
   fechaDisponible,
   horaDisponible,
   hoyLocal,
-  minutosDeDuracion,
   opcionDe,
   textoRequerido,
 } from './contacto.validadores';
@@ -159,48 +158,39 @@ describe('fechaDisponible', () => {
 });
 
 describe('duracionValida', () => {
-  const con = (minutos: number) => duracionValida(() => minutos);
+  const validar = duracionValida();
 
   it('acepta de 30 min a 24 h en pasos de 10', () => {
-    expect(con(30)(control(0))).toBeNull();
-    expect(con(0)(control(2))).toBeNull();
-    expect(con(30)(control(2))).toBeNull();
-    expect(con(0)(control(24))).toBeNull();
+    expect(validar(control(30))).toBeNull();
+    expect(validar(control(40))).toBeNull();
+    expect(validar(control(150))).toBeNull();
+    expect(validar(control(1440))).toBeNull();
   });
 
-  it('el campo de horas vacío cuenta como 0', () => {
-    expect(con(30)(control(null))).toBeNull();
-    expect(con(30)(control(''))).toBeNull();
-    expect(con(0)(control(null))).toEqual({ duracionInvalida: true });
+  it('sin elegir es duracionInvalida', () => {
+    expect(validar(control(null))).toEqual({ duracionInvalida: true });
+    expect(validar(control(''))).toEqual({ duracionInvalida: true });
   });
 
   it('por debajo de 30 min es duracionInvalida', () => {
-    expect(con(20)(control(0))).toEqual({ duracionInvalida: true });
-    expect(con(10)(control(0))).toEqual({ duracionInvalida: true });
-    expect(con(0)(control(0))).toEqual({ duracionInvalida: true });
+    expect(validar(control(0))).toEqual({ duracionInvalida: true });
+    expect(validar(control(20))).toEqual({ duracionInvalida: true });
   });
 
   it('de más de 24 h es duracionExcesiva', () => {
-    expect(con(10)(control(24))).toEqual({ duracionExcesiva: true });
-    expect(con(0)(control(25))).toEqual({ duracionExcesiva: true });
-    expect(con(50)(control(24))).toEqual({ duracionExcesiva: true });
+    expect(validar(control(1450))).toEqual({ duracionExcesiva: true });
+    expect(validar(control(1500))).toEqual({ duracionExcesiva: true });
   });
 
-  it('horas negativas, decimales o no numéricas son duracionInvalida', () => {
-    expect(con(30)(control(-1))).toEqual({ duracionInvalida: true });
-    expect(con(30)(control(1.5))).toEqual({ duracionInvalida: true });
-    expect(con(30)(control(NaN))).toEqual({ duracionInvalida: true });
-    expect(con(30)(control('2'))).toEqual({ duracionInvalida: true });
+  it('valores que no son enteros o no son números son duracionInvalida', () => {
+    expect(validar(control(-30))).toEqual({ duracionInvalida: true });
+    expect(validar(control(90.5))).toEqual({ duracionInvalida: true });
+    expect(validar(control(NaN))).toEqual({ duracionInvalida: true });
+    expect(validar(control('120'))).toEqual({ duracionInvalida: true });
   });
 
-  it('un minuto que no es múltiplo del paso es duracionInvalida', () => {
-    expect(con(35)(control(1))).toEqual({ duracionInvalida: true });
-  });
-
-  it('minutosDeDuracion suma horas y minutos', () => {
-    expect(minutosDeDuracion(2, 30)).toBe(150);
-    expect(minutosDeDuracion(null, 40)).toBe(40);
-    expect(minutosDeDuracion(-1, 0)).toBeNull();
+  it('un valor que no es múltiplo del paso es duracionInvalida', () => {
+    expect(validar(control(35))).toEqual({ duracionInvalida: true });
   });
 });
 

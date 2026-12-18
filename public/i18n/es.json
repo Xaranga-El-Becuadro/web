@@ -149,9 +149,9 @@
     },
     "duracion": {
       "leyenda": "Duración",
-      "horas": "Horas",
-      "minutos": "Minutos",
-      "masDe24": "¿Más de 24 h? Escríbenos por WhatsApp"
+      "masDe24": "Más de 24 horas no se calcula: escríbenos por WhatsApp y lo estudiamos.",
+      "elige": "Elige la duración",
+      "mas24h": "Más de 24 horas"
     },
     "hora": {
       "elige": "Elige una hora",
@@ -192,7 +192,7 @@
       "fechaPasada": "La fecha no puede ser anterior a hoy.",
       "fechaOcupada": "Esa fecha no está disponible. Elige otro día.",
       "opcionInvalida": "Elige una de las opciones de la lista.",
-      "duracionInvalida": "La duración mínima es de 30 minutos.",
+      "duracionInvalida": "Elige una duración.",
       "duracionExcesiva": "La duración máxima es de 24 horas.",
       "horaNoDisponible": "Elige una hora disponible de la lista.",
       "horaInvalida": "Escribe una hora válida (HH:mm).",

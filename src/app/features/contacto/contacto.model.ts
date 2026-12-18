@@ -31,10 +31,8 @@ export interface FormularioContacto {
   nombre: FormControl<string>;
   tipoEvento: FormControl<TipoEventoId | ''>;
   fecha: FormControl<string>;
-  /** Horas de la duración (0–24); `null` si el campo está vacío. */
-  duracionHoras: FormControl<number | null>;
-  /** Minutos de la duración, de `pasoMin` en `pasoMin` (0, 10, … 50). */
-  duracionMinutos: FormControl<number>;
+  /** Duración en minutos; `null` sin elegir. Más de 24 h se elige con `DURACION_MAS_24H`. */
+  duracion: FormControl<number | null>;
   hora: FormControl<string>;
   localidad: FormControl<string>;
   observaciones: FormControl<string>;

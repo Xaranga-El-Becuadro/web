@@ -80,24 +80,12 @@
     }
   }
 
-  // Grupo de la duración: horas y minutos siempre en la misma fila, también en móvil.
+  // Fieldset sin marco que bloquea el desplegable de la hora mientras no hay horas que elegir.
   &__grupo {
     min-width: 0;
     margin: 0;
     padding: 0;
     border: 0;
-
-    legend {
-      padding: 0;
-      margin-block-end: var(--space-1);
-      font-weight: var(--font-weight-bold);
-    }
-  }
-
-  &__duracion {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-3);
   }
 
   &__ayuda,
