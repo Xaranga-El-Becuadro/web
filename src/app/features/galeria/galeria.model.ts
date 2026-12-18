@@ -14,8 +14,12 @@ export interface ImagenGaleria {
 export interface VideoGaleria {
   readonly id: string;
   readonly tipo: 'video';
+  /** Plataforma del vídeo; sin indicarla es YouTube. */
+  readonly plataforma?: 'youtube' | 'tiktok';
   /** Id de YouTube de 11 caracteres. Sin él se muestra el placeholder de vídeo. */
   readonly idYoutube?: string;
+  /** Id numérico de TikTok (`plataforma: 'tiktok'`). Sin él se muestra el placeholder de vídeo. */
+  readonly idTiktok?: string;
   readonly claveTitulo: string;
   readonly proporcion?: Proporcion;
 }

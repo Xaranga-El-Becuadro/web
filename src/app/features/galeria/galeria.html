@@ -26,11 +26,19 @@
         <li class="galeria__item" tabindex="-1">
           @switch (el.tipo) {
             @case ('video') {
-              <app-youtube-player
-                [videoId]="el.idYoutube ?? null"
-                [titulo]="el.claveTitulo | translate"
-                [proporcion]="el.proporcion ?? proporciones.video"
-              />
+              @if (el.plataforma === 'tiktok') {
+                <app-tiktok-player
+                  [videoId]="el.idTiktok ?? null"
+                  [titulo]="el.claveTitulo | translate"
+                  [proporcion]="el.proporcion ?? proporciones.vertical"
+                />
+              } @else {
+                <app-youtube-player
+                  [videoId]="el.idYoutube ?? null"
+                  [titulo]="el.claveTitulo | translate"
+                  [proporcion]="el.proporcion ?? proporciones.video"
+                />
+              }
             }
             @case ('imagen') {
               <app-imagen

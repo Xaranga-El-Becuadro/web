@@ -14,6 +14,7 @@ import { Observable, of } from 'rxjs';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { REDES_SOCIALES } from '@core/config/redes-sociales.config';
 import { Imagen } from '@shared/ui/componentes/imagen/imagen';
+import { TiktokPlayer } from '@shared/ui/componentes/tiktok-player/tiktok-player';
 import { YoutubePlayer } from '@shared/ui/componentes/youtube-player/youtube-player';
 import { VisorImagen } from '@shared/ui/dialogos/visor-imagen/visor-imagen';
 import { ImagenVisor, PROPORCIONES } from '@shared/ui/multimedia.model';
@@ -25,7 +26,7 @@ const PASO = 4;
 
 @Component({
   selector: 'app-galeria',
-  imports: [TranslatePipe, Imagen, YoutubePlayer, VisorImagen],
+  imports: [TranslatePipe, Imagen, YoutubePlayer, TiktokPlayer, VisorImagen],
   templateUrl: './galeria.html',
   styleUrl: './galeria.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

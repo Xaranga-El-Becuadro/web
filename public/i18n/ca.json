@@ -36,6 +36,7 @@
     "ampliar": "Ampliar la imatge",
     "reproducir": "Reproduir el vídeo",
     "verEnYoutube": "Veure en YouTube (s'obri en una pestanya nova)",
+    "verEnTiktok": "Veure en TikTok (s'obri en una pestanya nova)",
     "errorCarga": "No s'ha pogut carregar la imatge"
   },
   "inicio": {
@@ -116,9 +117,9 @@
       "actuacion04": "Fotografia d'una actuació de Xaranga El Becuadro (4)"
     },
     "videoConcurso": "Concurs de xarangues Cullera, part 2",
-    "videoActuacion02": "Vídeo d'una actuació de Xaranga El Becuadro (2)",
-    "videoActuacion03": "Vídeo d'una actuació de Xaranga El Becuadro (3)",
-    "videoActuacion04": "Vídeo d'una actuació de Xaranga El Becuadro (4)",
+    "videoBellaMix": "Bella Mix, Xaranga El Becuadro",
+    "videoTiktok01": "Vídeo de TikTok de Xaranga El Becuadro (1)",
+    "videoTiktok02": "Vídeo de TikTok de Xaranga El Becuadro (2)",
     "instagram": {
       "titulo": "Vols vore'n més?",
       "texto": "Seguix-nos en Instagram i assabenta't de les nostres pròximes actuacions.",

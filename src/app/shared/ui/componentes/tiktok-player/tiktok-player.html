@@ -1,0 +1,36 @@
+@if (idValido()) {
+  <div class="tiktok-player__marco">
+    @if (urlIframe(); as url) {
+      <iframe
+        #iframe
+        class="tiktok-player__iframe"
+        [src]="url"
+        [title]="titulo()"
+        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+        allowfullscreen
+        referrerpolicy="strict-origin-when-cross-origin"
+      ></iframe>
+    } @else {
+      <button
+        type="button"
+        class="tiktok-player__reproducir"
+        [attr.aria-label]="('multimedia.reproducir' | translate) + ': ' + titulo()"
+        (click)="activar()"
+      >
+        <svg
+          class="tiktok-player__icono"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path d="M8 5.5v13l11-6.5z" />
+        </svg>
+      </button>
+    }
+  </div>
+  <a class="tiktok-player__enlace" [href]="urlEnlace()" target="_blank" rel="noopener noreferrer">
+    {{ 'multimedia.verEnTiktok' | translate }}
+  </a>
+} @else {
+  <app-placeholder tipo="video" [proporcion]="proporcion()" [descripcion]="titulo()" />
+}

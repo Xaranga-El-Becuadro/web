@@ -21,3 +21,10 @@ const FORMATO_ID_YOUTUBE = /^[A-Za-z0-9_-]{11}$/;
 export function idYoutubeValido(id: string | null | undefined): id is string {
   return typeof id === 'string' && FORMATO_ID_YOUTUBE.test(id);
 }
+
+const FORMATO_ID_TIKTOK = /^\d{15,25}$/;
+
+/** Único sitio que conoce el formato de un id de vídeo de TikTok. */
+export function idTiktokValido(id: string | null | undefined): id is string {
+  return typeof id === 'string' && FORMATO_ID_TIKTOK.test(id);
+}
