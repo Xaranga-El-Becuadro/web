@@ -101,12 +101,12 @@
             @for (minutos of opcionesDuracion; track minutos) {
               <option [ngValue]="minutos">{{ formatearDuracion(minutos) }}</option>
             }
-            <option [ngValue]="duracionMas24h">{{ 'contacto.duracion.mas24h' | translate }}</option>
+            <option [ngValue]="duracionMas5h">{{ 'contacto.duracion.mas5h' | translate }}</option>
           </select>
           <ng-container *ngTemplateOutlet="errorTpl; context: { campo: 'duracion' }" />
-          @if (consultaPosible() === 'mas-24h') {
+          @if (consultaPosible() === 'mas-5h') {
             <div class="contacto__consulta" role="status">
-              <p class="contacto__consulta-texto">{{ 'contacto.duracion.masDe24' | translate }}</p>
+              <p class="contacto__consulta-texto">{{ 'contacto.duracion.masDe5' | translate }}</p>
               <ng-container *ngTemplateOutlet="consultaTpl" />
             </div>
           }

@@ -159,7 +159,7 @@ test.describe('horarios: comportamiento', () => {
     await elegirDia(page, 'parcial');
     await rellenarContacto(page);
 
-    await duracion(page, '21 h');
+    await duracion(page, '5 h');
 
     const consulta = page.locator('.contacto__consulta');
     await expect(consulta).toContainText('No tenemos horarios disponibles');
@@ -169,25 +169,25 @@ test.describe('horarios: comportamiento', () => {
     await consulta.getByRole('button', { name: 'Consultar por WhatsApp' }).click();
     const url = decodeURIComponent((await peticion).url());
     expect(url).toContain('⚠️ Consulta excepcional: sin horarios disponibles');
-    expect(url).toContain('⏳ Duración: 21 h');
+    expect(url).toContain('⏳ Duración: 5 h');
   });
 
-  test('más de 24 horas: error, aviso y consulta por WhatsApp', async ({ page }) => {
+  test('más de 5 horas: error, aviso y consulta por WhatsApp', async ({ page }) => {
     await verContacto(page);
     await elegirDia(page, 'disponible');
     await rellenarContacto(page);
 
-    await duracion(page, 'Más de 24 horas');
+    await duracion(page, 'Más de 5 horas');
     await page.locator('#contacto-duracion').focus();
     await page.locator('#contacto-duracion').blur();
 
-    await expect(page.locator('#contacto-duracion-error')).toContainText('máxima es de 24 horas');
+    await expect(page.locator('#contacto-duracion-error')).toContainText('máxima es de 5 horas');
     const consulta = page.locator('.contacto__consulta');
-    await expect(consulta).toContainText('Más de 24 horas no se calcula');
+    await expect(consulta).toContainText('Más de 5 horas no se calcula');
     const peticion = page.context().waitForEvent('request', (r) => r.url().includes('wa.me'));
     await consulta.getByRole('button', { name: 'Consultar por WhatsApp' }).click();
     expect(decodeURIComponent((await peticion).url())).toContain(
-      '⚠️ Consulta excepcional: más de 24 horas',
+      '⚠️ Consulta excepcional: más de 5 horas',
     );
   });
 

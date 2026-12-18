@@ -4,7 +4,7 @@ import { ServicioId } from '@core/config/servicios.config';
 export type TipoEventoId = ServicioId | 'otros';
 
 /** Motivo por el que el cliente consulta por WhatsApp en lugar de elegir una hora disponible. */
-export type ConsultaExcepcional = 'sin-horas' | 'sin-comprobar' | 'mas-24h';
+export type ConsultaExcepcional = 'sin-horas' | 'sin-comprobar' | 'mas-5h';
 
 export interface OpcionContacto<T extends string> {
   readonly id: T;
@@ -31,7 +31,7 @@ export interface FormularioContacto {
   nombre: FormControl<string>;
   tipoEvento: FormControl<TipoEventoId | ''>;
   fecha: FormControl<string>;
-  /** Duración en minutos; `null` sin elegir. Más de 24 h se elige con `DURACION_MAS_24H`. */
+  /** Duración en minutos; `null` sin elegir. Más de 5 h se elige con `DURACION_MAS_5H`. */
   duracion: FormControl<number | null>;
   hora: FormControl<string>;
   localidad: FormControl<string>;

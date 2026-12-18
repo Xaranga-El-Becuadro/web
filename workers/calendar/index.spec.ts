@@ -675,8 +675,8 @@ describe('GET /horarios', () => {
       ['/horarios?fecha=2027-04-10&fecha=2027-04-11&duracion=30', 'fecha-invalida'],
       ['/horarios?fecha=2027-04-10&duracion=29', 'duracion-invalida'],
       ['/horarios?fecha=2027-04-10&duracion=0', 'duracion-invalida'],
-      ['/horarios?fecha=2027-04-10&duracion=1441', 'duracion-invalida'],
-      ['/horarios?fecha=2027-04-10&duracion=1450', 'duracion-invalida'],
+      ['/horarios?fecha=2027-04-10&duracion=301', 'duracion-invalida'],
+      ['/horarios?fecha=2027-04-10&duracion=310', 'duracion-invalida'],
       ['/horarios?fecha=2027-04-10&duracion=35', 'duracion-invalida'],
       ['/horarios?fecha=2027-04-10&duracion=-30', 'duracion-invalida'],
       ['/horarios?fecha=2027-04-10&duracion=NaN', 'duracion-invalida'],
@@ -703,7 +703,7 @@ describe('GET /horarios', () => {
       const g = crear();
       for (const ruta of [
         '/horarios?fecha=2027-03-15&duracion=30',
-        '/horarios?fecha=2028-03-31&duracion=1440',
+        '/horarios?fecha=2028-03-31&duracion=300',
       ]) {
         assert.equal((await g.pedir(ruta)).status, 200, ruta);
       }

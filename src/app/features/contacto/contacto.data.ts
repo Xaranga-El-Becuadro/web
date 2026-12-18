@@ -30,8 +30,8 @@ export const OPCIONES_DURACION: readonly number[] = Array.from(
   (_, i) => REGLAS_CLIENTE.duracionMinimaMin + i * REGLAS_CLIENTE.pasoMin,
 );
 
-/** Valor de la opción «Más de 24 horas»: no se calcula y se consulta por WhatsApp. */
-export const DURACION_MAS_24H = REGLAS_CLIENTE.duracionMaximaMin + REGLAS_CLIENTE.pasoMin;
+/** Valor de la opción «Más de 5 horas»: no se calcula y se consulta por WhatsApp. */
+export const DURACION_MAS_5H = REGLAS_CLIENTE.duracionMaximaMin + REGLAS_CLIENTE.pasoMin;
 
 /** Franjas del desplegable con su primera hora (`HH:mm`), en orden. La última llega a las 23:50. */
 export const FRANJAS = [

@@ -10,7 +10,7 @@ const TELEFONO_VALIDO = /^\d{8,15}$/;
 const CLAVES_MOTIVO: Record<ConsultaExcepcional, string> = {
   'sin-horas': 'contacto.mensaje.motivos.sinHoras',
   'sin-comprobar': 'contacto.mensaje.motivos.sinComprobar',
-  'mas-24h': 'contacto.mensaje.motivos.mas24h',
+  'mas-5h': 'contacto.mensaje.motivos.mas5h',
 };
 
 @Injectable({ providedIn: 'root' })

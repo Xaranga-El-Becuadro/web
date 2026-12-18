@@ -3,7 +3,7 @@ import { RespuestaHorarios } from '../disponibilidad.model';
 
 const MINUTOS_DIA = 24 * 60;
 /** Los días parciales de prueba no tienen horas para duraciones mayores que esta (min). */
-const DURACION_SIN_HORAS_MIN = 20 * 60;
+const DURACION_SIN_HORAS_MIN = 4 * 60;
 
 function dosCifras(n: number): string {
   return String(n).padStart(2, '0');
@@ -16,7 +16,7 @@ function etiqueta(minutos: number): string {
 /**
  * Datos de prueba para `npm start`: no consultan ninguna API y no representan actuaciones reales.
  * Los días múltiplos de 3 (parciales en el calendario de prueba) tienen una actuación de 12:00 a
- * 15:00 con la separación de 90 min por lado y no admiten duraciones de más de 20 h (sin horas);
+ * 15:00 con la separación de 90 min por lado y no admiten duraciones de más de 4 h (sin horas);
  * el resto está libre. Hoy aplica la antelación.
  */
 export function generarHorariosMock(

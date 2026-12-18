@@ -14,7 +14,7 @@ describe('REGLAS', () => {
   it('tiene los valores de negocio', () => {
     assert.equal(REGLAS.duracionMinimaMin, 30);
     assert.equal(REGLAS.pasoMin, 10);
-    assert.equal(REGLAS.duracionMaximaMin, 1440);
+    assert.equal(REGLAS.duracionMaximaMin, 300);
     assert.equal(REGLAS.margenMin, 60);
     assert.equal(REGLAS.transporteMin, 30);
     assert.equal(REGLAS.antelacionMin, 360);
@@ -29,7 +29,7 @@ describe('REGLAS', () => {
   it('los valores en ms derivan de los de minutos', () => {
     assert.equal(MS_DURACION_MINIMA, 30 * 60_000);
     assert.equal(MS_PASO, 10 * 60_000);
-    assert.equal(MS_DURACION_MAXIMA, 1440 * 60_000);
+    assert.equal(MS_DURACION_MAXIMA, 300 * 60_000);
     assert.equal(MS_SEPARACION, 90 * 60_000);
     assert.equal(MS_ANTELACION, 360 * 60_000);
   });

@@ -98,7 +98,7 @@
     grid-column: 1 / -1;
   }
 
-  // Avisos con acción (sin horas, más de 24 h) y resumen: recuadro de borde negro sobre el verde.
+  // Avisos con acción (sin horas, más de 5 h) y resumen: recuadro de borde negro sobre el verde.
   &__consulta,
   &__resumen {
     padding: var(--space-3);

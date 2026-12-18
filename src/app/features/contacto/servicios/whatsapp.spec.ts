@@ -116,7 +116,7 @@ describe('Whatsapp', () => {
     it.each([
       ['sin-horas', 'sin horarios disponibles'],
       ['sin-comprobar', 'no se ha podido comprobar'],
-      ['mas-24h', 'más de 24 horas'],
+      ['mas-5h', 'más de 5 horas'],
     ] as const)('consulta excepcional «%s» añade su línea', (consulta, motivo) => {
       const mensaje = servicio.construirMensaje({ ...SOLICITUD, consulta });
 
@@ -130,8 +130,8 @@ describe('Whatsapp', () => {
       expect(servicio.construirMensaje({ ...SOLICITUD, consulta: 'sin-horas' })).toContain(
         '⚠️ Consulta excepcional: sense horaris disponibles',
       );
-      expect(servicio.construirMensaje({ ...SOLICITUD, consulta: 'mas-24h' })).toContain(
-        'més de 24 hores',
+      expect(servicio.construirMensaje({ ...SOLICITUD, consulta: 'mas-5h' })).toContain(
+        'més de 5 hores',
       );
     });
 

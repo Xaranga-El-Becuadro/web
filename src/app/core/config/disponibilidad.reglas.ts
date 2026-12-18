@@ -9,7 +9,7 @@ export const REGLAS_CLIENTE = {
   /** Duración mínima de una actuación (min). */
   duracionMinimaMin: 30,
   /** Duración máxima que se calcula automáticamente (min). */
-  duracionMaximaMin: 1440,
+  duracionMaximaMin: 300,
   /** Antelación mínima sobre la hora actual, solo para hoy (min). */
   antelacionMin: 360,
 } as const;

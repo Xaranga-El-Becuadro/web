@@ -149,9 +149,9 @@
     },
     "duracion": {
       "leyenda": "Duración",
-      "masDe24": "Más de 24 horas no se calcula: escríbenos por WhatsApp y lo estudiamos.",
+      "masDe5": "Más de 5 horas no se calcula: indica la duración en observaciones, escríbenos por WhatsApp y lo estudiamos.",
       "elige": "Elige la duración",
-      "mas24h": "Más de 24 horas"
+      "mas5h": "Más de 5 horas"
     },
     "hora": {
       "elige": "Elige una hora",
@@ -193,7 +193,7 @@
       "fechaOcupada": "Esa fecha no está disponible. Elige otro día.",
       "opcionInvalida": "Elige una de las opciones de la lista.",
       "duracionInvalida": "Elige una duración.",
-      "duracionExcesiva": "La duración máxima es de 24 horas.",
+      "duracionExcesiva": "La duración máxima es de 5 horas.",
       "horaNoDisponible": "Elige una hora disponible de la lista.",
       "horaInvalida": "Escribe una hora válida (HH:mm).",
       "horaPasada": "Esa hora no cumple la antelación mínima de 6 horas."
@@ -293,7 +293,7 @@
       "motivos": {
         "sinHoras": "sin horarios disponibles",
         "sinComprobar": "no se ha podido comprobar",
-        "mas24h": "más de 24 horas"
+        "mas5h": "más de 5 horas"
       },
       "observaciones": "📝 Observaciones:",
       "porDeterminar": "Por determinar",

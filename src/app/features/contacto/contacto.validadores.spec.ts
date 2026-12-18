@@ -160,11 +160,11 @@ describe('fechaDisponible', () => {
 describe('duracionValida', () => {
   const validar = duracionValida();
 
-  it('acepta de 30 min a 24 h en pasos de 10', () => {
+  it('acepta de 30 min a 5 h en pasos de 10', () => {
     expect(validar(control(30))).toBeNull();
     expect(validar(control(40))).toBeNull();
     expect(validar(control(150))).toBeNull();
-    expect(validar(control(1440))).toBeNull();
+    expect(validar(control(300))).toBeNull();
   });
 
   it('sin elegir es duracionInvalida', () => {
@@ -177,9 +177,9 @@ describe('duracionValida', () => {
     expect(validar(control(20))).toEqual({ duracionInvalida: true });
   });
 
-  it('de más de 24 h es duracionExcesiva', () => {
-    expect(validar(control(1450))).toEqual({ duracionExcesiva: true });
-    expect(validar(control(1500))).toEqual({ duracionExcesiva: true });
+  it('de más de 5 h es duracionExcesiva', () => {
+    expect(validar(control(310))).toEqual({ duracionExcesiva: true });
+    expect(validar(control(360))).toEqual({ duracionExcesiva: true });
   });
 
   it('valores que no son enteros o no son números son duracionInvalida', () => {

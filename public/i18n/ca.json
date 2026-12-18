@@ -149,9 +149,9 @@
     },
     "duracion": {
       "leyenda": "Duració",
-      "masDe24": "Més de 24 hores no es calcula: escriu-nos per WhatsApp i ho estudiarem.",
+      "masDe5": "Més de 5 hores no es calcula: indica la durada a observacions, escriu-nos per WhatsApp i ho estudiarem.",
       "elige": "Tria la duració",
-      "mas24h": "Més de 24 hores"
+      "mas5h": "Més de 5 hores"
     },
     "hora": {
       "elige": "Tria una hora",
@@ -193,7 +193,7 @@
       "fechaOcupada": "Eixa data no està disponible. Tria un altre dia.",
       "opcionInvalida": "Tria una de les opcions de la llista.",
       "duracionInvalida": "Tria una duració.",
-      "duracionExcesiva": "La duració màxima és de 24 hores.",
+      "duracionExcesiva": "La duració màxima és de 5 hores.",
       "horaNoDisponible": "Tria una hora disponible de la llista.",
       "horaInvalida": "Escriu una hora vàlida (HH:mm).",
       "horaPasada": "Aquesta hora no compleix l'antelació mínima de 6 hores."
@@ -293,7 +293,7 @@
       "motivos": {
         "sinHoras": "sense horaris disponibles",
         "sinComprobar": "no s'ha pogut comprovar",
-        "mas24h": "més de 24 hores"
+        "mas5h": "més de 5 hores"
       },
       "observaciones": "📝 Observacions:",
       "porDeterminar": "Per determinar",

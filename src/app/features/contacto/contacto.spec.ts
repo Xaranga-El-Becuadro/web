@@ -769,13 +769,13 @@ describe('Contacto', () => {
         expect(select().matches(':disabled')).toBe(true);
       });
 
-      it('con una duración sin elegir o de más de 24 h no pide nada', async () => {
+      it('con una duración sin elegir o de más de 5 h no pide nada', async () => {
         await cargar('2027-03');
         dia('2027-03-20').click();
         await fixture.whenStable();
         await esperar();
         nadaPedido();
-        await elegirDuracion('Más de 24 horas');
+        await elegirDuracion('Más de 5 horas');
         await esperar();
         nadaPedido();
       });
@@ -1075,31 +1075,31 @@ describe('Contacto', () => {
         });
       });
 
-      describe('más de 24 horas', () => {
+      describe('más de 5 horas', () => {
         beforeEach(async () => {
           await cargar('2027-03');
           dia('2027-03-20').click();
           await rellenarSinFecha();
-          await elegirDuracion('Más de 24 horas');
+          await elegirDuracion('Más de 5 horas');
         });
 
         it('da error de duración máxima y ofrece la consulta por WhatsApp', async () => {
           await tocar('duracion');
           expect(textoError('duracion')).toContain(es.contacto.errores.duracionExcesiva);
           expect(elemento.querySelector('.contacto__consulta')?.textContent).toContain(
-            es.contacto.duracion.masDe24,
+            es.contacto.duracion.masDe5,
           );
           expect(botonConsulta()).toBeDefined();
           await esperar();
           nadaPedido();
         });
 
-        it('la consulta envía «más de 24 horas» sin duración', async () => {
+        it('la consulta envía «más de 5 horas» sin duración', async () => {
           botonConsulta().click();
           await fixture.whenStable();
 
           expect(abrir).toHaveBeenCalledTimes(1);
-          expect(mensaje()).toContain('⚠️ Consulta excepcional: más de 24 horas');
+          expect(mensaje()).toContain('⚠️ Consulta excepcional: más de 5 horas');
           expect(mensaje()).toContain('⏳ Duración: Por determinar');
         });
 
@@ -1108,8 +1108,8 @@ describe('Contacto', () => {
           expect(abrir).not.toHaveBeenCalled();
         });
 
-        it('con 24 h justas ya no hay aviso', async () => {
-          await elegirDuracion('24 h');
+        it('con 5 h justas ya no hay aviso', async () => {
+          await elegirDuracion('5 h');
           expect(elemento.querySelector('.contacto__consulta')).toBeNull();
         });
       });

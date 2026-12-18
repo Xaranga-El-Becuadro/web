@@ -92,8 +92,8 @@ export function opcionDe(ids: readonly string[]): ValidatorFn {
 }
 
 /**
- * Duración en minutos entre la mínima y las 24 h, múltiplo del paso. Sin elegir o fuera de ese
- * rango por abajo es `duracionInvalida`; más de 24 h es `duracionExcesiva`, que se consulta por
+ * Duración en minutos entre la mínima y las 5 h, múltiplo del paso. Sin elegir o fuera de ese
+ * rango por abajo es `duracionInvalida`; más de 5 h es `duracionExcesiva`, que se consulta por
  * WhatsApp.
  */
 export function duracionValida(): ValidatorFn {

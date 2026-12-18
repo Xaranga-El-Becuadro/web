@@ -20,7 +20,7 @@ import { debounceTime, distinctUntilChanged, EMPTY, map, switchMap, tap } from '
 import { TELEFONO_WHATSAPP } from '@core/config/contacto.config';
 import { Calendario } from './calendario/calendario';
 import {
-  DURACION_MAS_24H,
+  DURACION_MAS_5H,
   LIMITES,
   OPCIONES_DURACION,
   ORDEN_CAMPOS,
@@ -115,7 +115,7 @@ export class Contacto {
   protected readonly limites = LIMITES;
   protected readonly tiposEvento = TIPOS_EVENTO;
   protected readonly opcionesDuracion = OPCIONES_DURACION;
-  protected readonly duracionMas24h = DURACION_MAS_24H;
+  protected readonly duracionMas5h = DURACION_MAS_5H;
   protected readonly formatearDuracion = formatearDuracion;
   protected readonly fechaMinima = hoyLocal();
 
@@ -156,7 +156,7 @@ export class Contacto {
   /** Última respuesta de la API, con la consulta a la que corresponde. */
   private readonly resultado = signal<Resultado | null>(null);
 
-  /** Minutos de la duración si es válida; null sin elegir o con más de 24 h. */
+  /** Minutos de la duración si es válida; null sin elegir o con más de 5 h. */
   private readonly duracionTotal = computed(() => {
     this.eventos();
     const { duracion } = this.formulario.controls;
@@ -227,7 +227,7 @@ export class Contacto {
   /** Motivo por el que se ofrece consultar por WhatsApp en lugar de elegir una hora. */
   protected readonly consultaPosible = computed<ConsultaExcepcional | null>(() => {
     this.eventos();
-    if (this.formulario.controls.duracion.errors?.['duracionExcesiva']) return 'mas-24h';
+    if (this.formulario.controls.duracion.errors?.['duracionExcesiva']) return 'mas-5h';
     return this.sinHoras() ? 'sin-horas' : null;
   });
 
@@ -320,7 +320,7 @@ export class Contacto {
   }
 
   /**
-   * Consulta por WhatsApp cuando no hay horas o la duración pasa de 24 h. Solo exige datos de
+   * Consulta por WhatsApp cuando no hay horas o la duración pasa de 5 h. Solo exige datos de
    * contacto válidos: la duración y la hora no se pueden dar por buenas.
    */
   protected consultar(): void {
@@ -382,7 +382,7 @@ export class Contacto {
       fecha: valor.fecha,
       localidad: valor.localidad,
       hora: valor.hora,
-      // Sin duración válida (sin elegir o más de 24 h) no se manda: sale «Por determinar».
+      // Sin duración válida (sin elegir o más de 5 h) no se manda: sale «Por determinar».
       duracionMin: this.duracionTotal() ?? 0,
       observaciones: valor.observaciones,
       consulta,

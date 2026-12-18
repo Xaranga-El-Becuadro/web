@@ -216,7 +216,7 @@ function aInstante(valor: unknown): number {
 /**
  * Bloques ocupados del calendario para el mes `AAAA-MM`, ampliado: desde las 00:00 del día anterior
  * al primero hasta las 00:00 del tercer día posterior al último. Un inicio de cualquier fecha del
- * mes con la duración máxima (24 h) y la separación llega a 2 días y 90 min después de su fecha.
+ * mes con la duración máxima (5 h) y la separación llega a 2 días y 90 min después de su fecha.
  * Cualquier fallo, o un `errors` no vacío, lanza `ErrorGoogle`: nunca se interpreta como «libre».
  */
 export async function consultarOcupacion(

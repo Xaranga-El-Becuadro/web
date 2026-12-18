@@ -168,16 +168,16 @@ describe('horasValidas', () => {
     assert.equal(horas.at(-1), '23:00');
   });
 
-  it('una actuación de 24 h cabe si acaba justo en el límite de la separación', () => {
-    const b = [bloque('2027-04-11', '01:30', '2027-04-11', '03:00')];
-    const horas = horasValidas(DIA, 1440, b);
+  it('una actuación de 5 h cabe si acaba justo en el límite de la separación', () => {
+    const b = [bloque('2027-04-10', '06:30', '2027-04-10', '08:00')];
+    const horas = horasValidas(DIA, 300, b);
     assert.ok(horas.includes('00:00'));
     assert.ok(!horas.includes('00:10'));
   });
 
   it('sin bloques valen todas', () => {
     assert.equal(horasValidas(DIA, 30, []).length, 144);
-    assert.equal(horasValidas(DIA, 1440, []).length, 144);
+    assert.equal(horasValidas(DIA, 300, []).length, 144);
   });
 
   it('antelación: hoy empieza 6 h después de ahora y mañana depende de ahora', () => {

@@ -10,7 +10,7 @@ export const REGLAS = {
   /** Separación entre horas de inicio (min). */
   pasoMin: 10,
   /** Duración máxima que se calcula automáticamente (min). */
-  duracionMaximaMin: 1440,
+  duracionMaximaMin: 300,
   /** Margen que se deja a cada lado de una actuación (min). */
   margenMin: MARGEN_MIN,
   /** Tiempo de transporte entre actuaciones (min). */

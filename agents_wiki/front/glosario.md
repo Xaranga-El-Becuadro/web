@@ -7,7 +7,7 @@ description: Términos técnicos propios de la web
 - **Ancla**: identificador `id` de una sección (`inicio`, `nosotros`, `servicios`, `galeria`, `contacto`) al que enlaza la cabecera con `#id`.
 - **Basic Auth**: HTTP Basic Authentication; el navegador pide correo y contraseña y los envía en la cabecera `Authorization`. Protege `dev.xarangaelbecuadro.com`.
 - **Common**: carpeta `shared/common/` con elementos compartidos que sí conocen la xaranga (cabecera, pie, selector de idioma, botón de WhatsApp).
-- **Consulta excepcional**: envío por WhatsApp de una solicitud que no tiene una hora disponible que elegir (sin horas para la duración, más de 24 horas o disponibilidad sin poder comprobar); añade al mensaje la línea «Consulta excepcional» con su motivo.
+- **Consulta excepcional**: envío por WhatsApp de una solicitud que no tiene una hora disponible que elegir (sin horas para la duración, más de 5 horas o disponibilidad sin poder comprobar); añade al mensaje la línea «Consulta excepcional» con su motivo.
 - **Entorno SEO**: `desarrollo` o `produccion`, definidos en `core/config/seo.config.ts`; el script de compilación escribe en el HTML y en los ficheros de salida lo que corresponde a cada uno.
 - **Estado del día**: `disponible`, `parcial` u `ocupado` (los que calcula el Worker de calendario), más `desconocido` y `pasado`, que solo existen en Angular; ante la duda el calendario muestra `desconocido`, nunca `disponible`.
 - **Facade de YouTube**: miniatura del vídeo con un botón de reproducir que sustituye al iframe de YouTube hasta que el visitante pulsa, para no cargar el reproductor antes.

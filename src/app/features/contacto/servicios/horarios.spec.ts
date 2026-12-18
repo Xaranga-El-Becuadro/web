@@ -180,13 +180,13 @@ describe('generarHorariosMock', () => {
     expect(horas).not.toContain('16:20');
   });
 
-  it('una duración de más de 20 h deja un día parcial sin horas', () => {
-    expect(generarHorariosMock('2027-04-12', 1440, AHORA).horariosDisponibles).toEqual([]);
+  it('una duración de más de 4 h deja un día parcial sin horas', () => {
+    expect(generarHorariosMock('2027-04-12', 300, AHORA).horariosDisponibles).toEqual([]);
     expect(
-      generarHorariosMock('2027-04-12', 1200, AHORA).horariosDisponibles.length,
+      generarHorariosMock('2027-04-12', 240, AHORA).horariosDisponibles.length,
     ).toBeGreaterThan(0);
     expect(
-      generarHorariosMock('2027-04-11', 1440, AHORA).horariosDisponibles.length,
+      generarHorariosMock('2027-04-11', 300, AHORA).horariosDisponibles.length,
     ).toBeGreaterThan(0);
   });
 
