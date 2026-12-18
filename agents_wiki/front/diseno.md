@@ -1,5 +1,5 @@
 ---
-description: Catálogo del sistema de diseño de la web con paleta y contraste, tipografías, espaciado, formas, movimiento, breakpoints, altura de la cabecera, clases BEM, hero verde de Inicio, secciones Nosotros, Servicios, Galería y Contacto con su calendario de disponibilidad y componentes multimedia
+description: Catálogo del sistema de diseño de la web con paleta y contraste, tipografías, espaciado, formas, movimiento, breakpoints, altura de la cabecera, clases BEM, hero verde de Inicio, secciones Nosotros, Servicios, Galería y Contacto con su formulario de duración y horas de inicio, su calendario de disponibilidad y componentes multimedia
 ---
 
 # Sistema de diseño
@@ -70,7 +70,12 @@ description: Catálogo del sistema de diseño de la web con paleta y contraste, 
 
 ## Sección Contacto
 
-- Sección verde (`l-section--accent`) sin imágenes ni salpicaduras, con el título en negro. Bajo `lg`, una columna: título, descripción, calendario, nota de obligatorios, campos, texto informativo y botón. Los campos van en dos columnas cuando caben dos de al menos 15 rem y en una si no (nombre y tipo, fecha y localidad, hora y duración) y las observaciones ocupan todo el ancho; desde `lg`, el título ocupa todo el ancho y debajo van dos columnas iguales (`minmax(0, 1fr)`) con el calendario a la izquierda y el formulario a la derecha.
+- Sección verde (`l-section--accent`) sin imágenes ni salpicaduras, con el título en negro. Bajo `lg`, una columna: título, descripción, calendario, nota de obligatorios, campos, texto informativo y botón. Los campos, por orden, son nombre, tipo de evento, fecha, duración, hora de inicio, localidad y observaciones; van en dos columnas cuando caben dos de al menos 15 rem y en una si no (nombre y tipo, fecha y duración, hora y localidad), y las observaciones, el resumen y la nota ocupan todo el ancho. Desde `lg`, el título ocupa todo el ancho y debajo van dos columnas iguales (`minmax(0, 1fr)`) con el calendario a la izquierda y el formulario a la derecha.
+- Duración: un grupo (`fieldset` con leyenda «Duración») con «Horas» (campo numérico, `inputmode="numeric"`) y «Minutos» (selector 00, 10 … 50) siempre en la misma fila, también en móvil. Un error de duración mínima (30 minutos) o máxima (24 horas) sale bajo el grupo; con más de 24 horas aparece además el aviso «¿Más de 24 h? Escríbenos por WhatsApp» con el botón «Consultar por WhatsApp» (`c-button--dark`).
+- Hora de inicio: un `select` con una primera opción «Elige una hora» (o «Buscando horas…» mientras carga) y `optgroup` Madrugada (00:00–05:50), Mañana (06:00–11:50), Tarde (12:00–19:50) y Noche (20:00–23:50), solo con las horas disponibles. Está bloqueado (dentro de un `fieldset` deshabilitado, porque `formControlName` y el atributo `disabled` se pisan) hasta tener fecha y duración válidas y una lista con horas. Un texto de ayuda (`role="status"`) dice qué falta, «Buscando horas…» o cuántas horas hay; el foco no salta al recalcular. Sin poder comprobar la disponibilidad se sustituye por un `input type="time"` con `step="600"` y el aviso «No podemos comprobar la disponibilidad ahora…».
+- Avisos: si la hora elegida deja de estar disponible, se vacía y un aviso `role="status"` con icono lo explica. Sin horas para la duración, un recuadro (`contacto__consulta`, borde negro) explica que se estudiarán otras posibilidades y ofrece «Consultar por WhatsApp». Los errores siguen el patrón de icono y texto de los demás campos.
+- Resumen (`role="status"`, tras elegir una hora): lista «Fecha · Hora de inicio · Duración · Finalización», con la fecha de fin si acaba otro día, y bajo ella una nota discreta de que la disponibilidad es orientativa y está sujeta a confirmación por parte de la xaranga; esta nota se ve siempre. Todo es texto negro con borde negro sobre el verde, o `--color-error-on-accent` para los avisos (5,90:1).
+- Orden de tabulación: fecha, horas, minutos y hora; la hora bloqueada se salta.
 - Etiquetas visibles sobre cada campo, asterisco oculto para lectores en los obligatorios, y errores bajo el campo con icono, prefijo «Error:» visualmente oculto y `aria-invalid` y `aria-describedby` en el control. Los botones van juntos (`contacto__acciones`: apilados bajo `sm` y 2fr/1fr desde `sm`): «Solicitar presupuesto por WhatsApp» es `c-button--on-accent` (amarillo con borde negro) con icono de WhatsApp en SVG y «Cancelar» es `c-button--dark` (negro) y vacía el formulario.
 - Sin teléfono, el aviso `role="alert"` sustituye al texto informativo. Decisión en ADR-30 de [ADR.md](ADR.md).
 
@@ -86,7 +91,7 @@ description: Catálogo del sistema de diseño de la web con paleta y contraste, 
 | Parcial | borde `--color-warning` e icono ◐ | Sí |
 | Ocupado | borde `--color-error` e icono ✕ | No |
 | Seleccionado | fondo `--color-secondary`, borde `--color-secondary-light` e icono ● | |
-| Pasado | número tachado en `--color-neutral-500`, sin icono | No |
+| Pasado (también hoy, desde las 17:51, cuando ya no queda ningún inicio con 6 horas de antelación) | número tachado en `--color-neutral-500`, sin icono | No |
 | Desconocido (cargando, con error o sin datos) | borde discontinuo `--color-neutral-300` e icono ? | Sí, con aviso |
 | Hoy | anillo `--color-text-primary` y «hoy» en el nombre accesible | según su estado |
 

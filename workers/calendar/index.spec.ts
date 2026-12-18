@@ -101,6 +101,11 @@ function crear(google: Google = googleOk(), inicial = AHORA) {
     llamadas,
     cache,
     freebusy: () => llamadas.filter((u) => u === URL_FREEBUSY).length,
+    /** Respuestas públicas guardadas (sin la entrada interna de bloques). */
+    publicas: () =>
+      [...cache.entradas].filter(([clave]) => !clave.includes('/__bloques')).map(([, r]) => r),
+    /** Claves internas de bloques guardadas. */
+    internas: () => [...cache.entradas.keys()].filter((clave) => clave.includes('/__bloques')),
     pedir: async (ruta: string, init: RequestInit = {}, entorno: Entorno = env) => {
       const respuesta = await manejar(new Request(`${BASE}${ruta}`, init), entorno);
       await Promise.all(pendientes);
@@ -203,7 +208,9 @@ describe('respuesta correcta', () => {
     );
     assert.equal(dias['2027-04-10'], 'parcial');
     assert.equal(dias['2027-04-20'], 'ocupado');
-    assert.equal(dias['2027-04-21'], 'disponible');
+    // La separación de 90 min tras un evento de día completo recorta el día siguiente.
+    assert.equal(dias['2027-04-21'], 'parcial');
+    assert.equal(dias['2027-04-22'], 'disponible');
   });
 });
 
@@ -337,7 +344,8 @@ describe('caché', () => {
     await g.pedir('/disponibilidad?mes=2027-04');
     await g.pedir('/disponibilidad?mes=2027-05');
     assert.equal(g.freebusy(), 2);
-    assert.equal(g.cache.entradas.size, 2);
+    assert.equal(g.publicas().length, 2);
+    assert.equal(g.internas().length, 2);
   });
 
   it('parámetros extra no cambian la clave', async () => {
@@ -346,13 +354,14 @@ describe('caché', () => {
     await g.pedir('/disponibilidad?mes=2027-04&x=1');
     await g.pedir('/disponibilidad?x=2&mes=2027-04&y=3');
     assert.equal(g.freebusy(), 1);
-    assert.equal(g.cache.entradas.size, 1);
+    assert.equal(g.publicas().length, 1);
+    assert.equal(g.internas().length, 1);
   });
 
   it('el cuerpo cacheado no lleva CORS y la respuesta sí, según el origen', async () => {
     const g = crear();
     await g.pedir('/disponibilidad?mes=2027-04', conOrigen(PRODUCCION));
-    const [guardada] = [...g.cache.entradas.values()];
+    const [guardada] = g.publicas();
     assert.equal(guardada.headers.get('Access-Control-Allow-Origin'), null);
     assert.equal(guardada.headers.get('Vary'), null);
 
@@ -527,7 +536,7 @@ describe('privacidad', () => {
       url === URL_TOKEN ? jsonResp({ access_token: TOKEN, expires_in: 3600 }) : jsonResp(HOSTIL),
     );
     await g.pedir('/disponibilidad?mes=2027-04');
-    const [guardada] = [...g.cache.entradas.values()];
+    const [guardada] = g.publicas();
     const texto = await guardada.text();
     assert.deepEqual(Object.keys(JSON.parse(texto)).sort(), ['dias', 'mes']);
     assert.ok(!texto.includes('Maria'));
@@ -555,5 +564,383 @@ describe('privacidad', () => {
     ]) {
       assert.ok(!escrito.includes(prohibido), `no debe escribir ${prohibido}`);
     }
+  });
+});
+
+describe('caché interna de bloques', () => {
+  const ACTUACION: Busy[] = [
+    { start: '2027-04-10T12:00:00+02:00', end: '2027-04-10T14:00:00+02:00' },
+  ];
+
+  it('una sola consulta a Google sirve al mes y a las horas, con cualquier duración', async () => {
+    const g = crear(googleOk(ACTUACION));
+    await g.pedir('/disponibilidad?mes=2027-04');
+    await g.pedir('/horarios?fecha=2027-04-10&duracion=30');
+    await g.pedir('/horarios?fecha=2027-04-10&duracion=120');
+    await g.pedir('/horarios?fecha=2027-04-11&duracion=240');
+    assert.equal(g.freebusy(), 1);
+  });
+
+  it('las horas también alimentan al mes: el orden de las peticiones da igual', async () => {
+    const g = crear(googleOk(ACTUACION));
+    await g.pedir('/horarios?fecha=2027-04-10&duracion=30');
+    const r = await g.pedir('/disponibilidad?mes=2027-04');
+    assert.equal(r.status, 200);
+    assert.equal(g.freebusy(), 1);
+  });
+
+  it('la clave interna no se sirve nunca, esté o no en la caché', async () => {
+    const g = crear(googleOk(ACTUACION));
+    assert.equal((await g.pedir('/__bloques?mes=2027-04')).status, 404);
+    await g.pedir('/horarios?fecha=2027-04-10&duracion=30');
+    assert.equal(g.internas().length, 1);
+    const r = await g.pedir('/__bloques?mes=2027-04');
+    assert.equal(r.status, 404);
+    assert.deepEqual(await r.json(), { error: 'no-encontrado' });
+  });
+
+  it('la memoria de errores se comparte entre los dos endpoints', async () => {
+    const g = crear(() => jsonResp({}, 500));
+    assert.equal((await g.pedir('/horarios?fecha=2027-04-10&duracion=30')).status, 503);
+    const llamadas = g.llamadas.length;
+    assert.equal((await g.pedir('/disponibilidad?mes=2027-04')).status, 503);
+    assert.equal((await g.pedir('/horarios?fecha=2027-04-11&duracion=60')).status, 503);
+    assert.equal(g.llamadas.length, llamadas);
+  });
+
+  it('peticiones simultáneas de mes y horas comparten una consulta en vuelo', async () => {
+    const g = crear(googleOk(ACTUACION));
+    const respuestas = await Promise.all([
+      g.pedir('/disponibilidad?mes=2027-04'),
+      g.pedir('/horarios?fecha=2027-04-10&duracion=30'),
+      g.pedir('/horarios?fecha=2027-04-10&duracion=120'),
+      g.pedir('/horarios?fecha=2027-04-20&duracion=60'),
+    ]);
+    assert.ok(respuestas.every((r) => r.status === 200));
+    assert.equal(g.freebusy(), 1);
+  });
+
+  it('una entrada interna corrupta se ignora y se vuelve a consultar', async () => {
+    const g = crear(googleOk(ACTUACION));
+    await g.cache.put(new Request(`${BASE}/__bloques?mes=2027-04`), new Response('no es json'));
+    const r = await g.pedir('/horarios?fecha=2027-04-10&duracion=30');
+    assert.equal(r.status, 200);
+    assert.equal(g.freebusy(), 1);
+  });
+
+  it('el mes y las horas son coherentes: solo un día ocupado no tiene horas de 30 min', async () => {
+    const g = crear(googleOk(ACTUACION));
+    const mes = (await (await g.pedir('/disponibilidad?mes=2027-04')).json()) as {
+      dias: { fecha: string; estado: string }[];
+    };
+    for (const { fecha, estado } of mes.dias) {
+      const horas = (await (await g.pedir(`/horarios?fecha=${fecha}&duracion=30`)).json()) as {
+        horariosDisponibles: string[];
+      };
+      assert.equal(estado === 'ocupado', horas.horariosDisponibles.length === 0, fecha);
+    }
+  });
+});
+
+describe('GET /horarios', () => {
+  const ACTUACION: Busy[] = [
+    { start: '2027-04-10T12:00:00+02:00', end: '2027-04-10T14:00:00+02:00' },
+  ];
+
+  interface Cuerpo {
+    fecha: string;
+    duracion: number;
+    horariosDisponibles: string[];
+  }
+
+  async function horas(g: ReturnType<typeof crear>, ruta: string): Promise<Cuerpo> {
+    const r = await g.pedir(ruta);
+    assert.equal(r.status, 200);
+    return (await r.json()) as Cuerpo;
+  }
+
+  describe('validación', () => {
+    const invalidas: [ruta: string, error: string][] = [
+      ['/horarios', 'fecha-invalida'],
+      ['/horarios?duracion=30', 'fecha-invalida'],
+      ['/horarios?fecha=2027-04-10', 'duracion-invalida'],
+      ['/horarios?fecha=10-04-2027&duracion=30', 'fecha-invalida'],
+      ['/horarios?fecha=2027-4-10&duracion=30', 'fecha-invalida'],
+      ['/horarios?fecha=2027-02-30&duracion=30', 'fecha-invalida'],
+      ['/horarios?fecha=2027-13-01&duracion=30', 'fecha-invalida'],
+      ['/horarios?fecha=2027-00-10&duracion=30', 'fecha-invalida'],
+      ['/horarios?fecha=2027-03-14&duracion=30', 'fecha-invalida'],
+      ['/horarios?fecha=2020-01-01&duracion=30', 'fecha-invalida'],
+      ['/horarios?fecha=2028-04-01&duracion=30', 'fecha-invalida'],
+      ['/horarios?fecha=2027-04-10&fecha=2027-04-11&duracion=30', 'fecha-invalida'],
+      ['/horarios?fecha=2027-04-10&duracion=29', 'duracion-invalida'],
+      ['/horarios?fecha=2027-04-10&duracion=0', 'duracion-invalida'],
+      ['/horarios?fecha=2027-04-10&duracion=1441', 'duracion-invalida'],
+      ['/horarios?fecha=2027-04-10&duracion=1450', 'duracion-invalida'],
+      ['/horarios?fecha=2027-04-10&duracion=35', 'duracion-invalida'],
+      ['/horarios?fecha=2027-04-10&duracion=-30', 'duracion-invalida'],
+      ['/horarios?fecha=2027-04-10&duracion=NaN', 'duracion-invalida'],
+      ['/horarios?fecha=2027-04-10&duracion=30.5', 'duracion-invalida'],
+      ['/horarios?fecha=2027-04-10&duracion=1e2', 'duracion-invalida'],
+      ['/horarios?fecha=2027-04-10&duracion=030', 'duracion-invalida'],
+      ['/horarios?fecha=2027-04-10&duracion=', 'duracion-invalida'],
+      ['/horarios?fecha=2027-04-10&duracion=30&duracion=60', 'duracion-invalida'],
+    ];
+
+    for (const [ruta, error] of invalidas) {
+      it(`${ruta}: 400 ${error} sin tocar caché ni Google`, async () => {
+        const g = crear();
+        const r = await g.pedir(ruta);
+        assert.equal(r.status, 400);
+        assert.deepEqual(await r.json(), { error });
+        assert.equal(r.headers.get('Cache-Control'), 'no-store');
+        assert.equal(g.llamadas.length, 0);
+        assert.equal(g.cache.entradas.size, 0);
+      });
+    }
+
+    it('hoy, el último día del mes 12 y los límites de duración son válidos', async () => {
+      const g = crear();
+      for (const ruta of [
+        '/horarios?fecha=2027-03-15&duracion=30',
+        '/horarios?fecha=2028-03-31&duracion=1440',
+      ]) {
+        assert.equal((await g.pedir(ruta)).status, 200, ruta);
+      }
+    });
+
+    it('«hoy» se mide en Europe/Madrid', async () => {
+      // 23:30 UTC del 15 de marzo ya es el 16 en Madrid.
+      const g = crear(googleOk(), Date.UTC(2027, 2, 15, 23, 30));
+      assert.equal((await g.pedir('/horarios?fecha=2027-03-15&duracion=30')).status, 400);
+      assert.equal((await g.pedir('/horarios?fecha=2027-03-16&duracion=30')).status, 200);
+    });
+  });
+
+  describe('respuesta', () => {
+    it('ejemplo obligatorio de 30 min con una actuación de 12:00 a 14:00', async () => {
+      const cuerpo = await horas(
+        crear(googleOk(ACTUACION)),
+        '/horarios?fecha=2027-04-10&duracion=30',
+      );
+      assert.equal(cuerpo.fecha, '2027-04-10');
+      assert.equal(cuerpo.duracion, 30);
+      const h = cuerpo.horariosDisponibles;
+      assert.ok(h.includes('10:00') && h.includes('15:30'));
+      assert.ok(!h.includes('10:10') && !h.includes('15:20'));
+      assert.deepEqual([...h].sort(), h, 'ordenadas');
+      assert.equal(new Set(h).size, h.length, 'sin repetidas');
+    });
+
+    it('ejemplo obligatorio de 2 h', async () => {
+      const h = (await horas(crear(googleOk(ACTUACION)), '/horarios?fecha=2027-04-10&duracion=120'))
+        .horariosDisponibles;
+      assert.ok(h.includes('08:30') && h.includes('15:30'));
+      assert.ok(!h.includes('08:40'));
+    });
+
+    it('cabeceras: JSON, nosniff y caché pública de 60 s', async () => {
+      const r = await crear().pedir('/horarios?fecha=2027-04-10&duracion=30');
+      assert.equal(r.headers.get('Content-Type'), 'application/json; charset=utf-8');
+      assert.equal(r.headers.get('Cache-Control'), 'public, max-age=60');
+      assert.equal(r.headers.get('X-Content-Type-Options'), 'nosniff');
+      assert.equal(r.headers.get('Vary'), 'Origin');
+    });
+
+    it('una fecha sin huecos devuelve la lista vacía', async () => {
+      const completo: Busy[] = [
+        { start: '2027-04-10T00:00:00+02:00', end: '2027-04-11T00:00:00+02:00' },
+      ];
+      const cuerpo = await horas(
+        crear(googleOk(completo)),
+        '/horarios?fecha=2027-04-10&duracion=30',
+      );
+      assert.deepEqual(cuerpo.horariosDisponibles, []);
+    });
+
+    it('una actuación del día anterior que cruza la medianoche se respeta', async () => {
+      const cruza: Busy[] = [
+        { start: '2027-04-09T23:00:00+02:00', end: '2027-04-10T01:00:00+02:00' },
+      ];
+      const cuerpo = await horas(crear(googleOk(cruza)), '/horarios?fecha=2027-04-10&duracion=30');
+      assert.equal(cuerpo.horariosDisponibles[0], '02:30');
+    });
+
+    it('la antelación solo afecta a hoy (13:00 en Madrid: hoy desde las 19:00)', async () => {
+      const g = crear();
+      const hoy = await horas(g, '/horarios?fecha=2027-03-15&duracion=30');
+      assert.equal(hoy.horariosDisponibles[0], '19:00');
+      const manana = await horas(g, '/horarios?fecha=2027-03-16&duracion=30');
+      assert.equal(manana.horariosDisponibles.length, 144);
+    });
+
+    it('el reloj avanza: pasados 30 min la primera hora de hoy también avanza', async () => {
+      const g = crear();
+      g.reloj.ms += 30 * 60_000;
+      const hoy = await horas(g, '/horarios?fecha=2027-03-15&duracion=30');
+      assert.equal(hoy.horariosDisponibles[0], '19:30');
+    });
+  });
+
+  describe('métodos, rutas y CORS', () => {
+    it('OPTIONS responde 204 con los métodos permitidos', async () => {
+      const r = await crear().pedir('/horarios', { method: 'OPTIONS', ...conOrigen(PRODUCCION) });
+      assert.equal(r.status, 204);
+      assert.equal(r.headers.get('Access-Control-Allow-Methods'), 'GET, OPTIONS');
+      assert.equal(r.headers.get('Access-Control-Allow-Origin'), PRODUCCION);
+    });
+
+    for (const metodo of ['POST', 'PUT', 'DELETE', 'PATCH']) {
+      it(`${metodo}: 405 con Allow`, async () => {
+        const r = await crear().pedir('/horarios?fecha=2027-04-10&duracion=30', {
+          method: metodo,
+        });
+        assert.equal(r.status, 405);
+        assert.equal(r.headers.get('Allow'), 'GET, OPTIONS');
+      });
+    }
+
+    for (const ruta of ['/horarios/', '/horario', '/api/horarios']) {
+      it(`ruta ${ruta}: 404`, async () => {
+        assert.equal((await crear().pedir(ruta)).status, 404);
+      });
+    }
+
+    it('CORS: solo los orígenes permitidos reciben la cabecera', async () => {
+      const g = crear();
+      const ruta = '/horarios?fecha=2027-04-10&duracion=30';
+      for (const origen of [PRODUCCION, DESARROLLO]) {
+        const r = await g.pedir(ruta, conOrigen(origen));
+        assert.equal(r.headers.get('Access-Control-Allow-Origin'), origen);
+      }
+      for (const origen of ['https://otro.example', 'http://localhost:4200']) {
+        const r = await g.pedir(ruta, conOrigen(origen));
+        assert.equal(r.headers.get('Access-Control-Allow-Origin'), null);
+      }
+      assert.equal((await g.pedir(ruta)).headers.get('Access-Control-Allow-Origin'), null);
+    });
+
+    it('localhost solo con PERMITIR_LOCALHOST', async () => {
+      const r = await crear().pedir(
+        '/horarios?fecha=2027-04-10&duracion=30',
+        conOrigen('http://localhost:4200'),
+        { ...env, PERMITIR_LOCALHOST: 'true' },
+      );
+      assert.equal(r.headers.get('Access-Control-Allow-Origin'), 'http://localhost:4200');
+    });
+  });
+
+  describe('errores', () => {
+    it('Google caído: 503 genérico, no cacheable y con Retry-After', async () => {
+      const g = crear(() => jsonResp({}, 500));
+      const r = await g.pedir('/horarios?fecha=2027-04-10&duracion=30');
+      assert.equal(r.status, 503);
+      assert.deepEqual(await r.json(), { error: 'no-disponible' });
+      assert.equal(r.headers.get('Cache-Control'), 'no-store');
+      assert.equal(r.headers.get('Retry-After'), '30');
+      assert.equal(g.cache.entradas.size, 0);
+    });
+
+    it('sin secretos: 503 sin llamar a Google', async () => {
+      const g = crear();
+      const r = await g.pedir('/horarios?fecha=2027-04-10&duracion=30', {}, {});
+      assert.equal(r.status, 503);
+      assert.equal(g.llamadas.length, 0);
+    });
+
+    it('error de red: 503', async () => {
+      const g = crear(() => {
+        throw new TypeError('fallo de red');
+      });
+      assert.equal((await g.pedir('/horarios?fecha=2027-04-10&duracion=30')).status, 503);
+    });
+
+    it('un error no cuela horas libres y la memoria de 30 s se respeta', async () => {
+      let caido = true;
+      const g = crear((url) => (caido ? jsonResp({}, 500) : googleOk()(url)));
+      const ruta = '/horarios?fecha=2027-04-10&duracion=30';
+      assert.equal((await g.pedir(ruta)).status, 503);
+      const llamadas = g.llamadas.length;
+      caido = false;
+      g.reloj.ms += 29_000;
+      assert.equal((await g.pedir(ruta)).status, 503);
+      assert.equal(g.llamadas.length, llamadas);
+      g.reloj.ms += 2_000;
+      assert.equal((await g.pedir(ruta)).status, 200);
+    });
+  });
+
+  describe('privacidad', () => {
+    const HOSTIL_HORAS = {
+      calendars: {
+        [CALENDARIO]: {
+          summary: 'Boda de Maria Lopez',
+          location: 'Calle Falsa 123',
+          id: 'evento-id-secreto',
+          busy: [
+            {
+              start: '2027-04-10T12:00:00+02:00',
+              end: '2027-04-10T14:00:00+02:00',
+              summary: 'Boda de Maria Lopez',
+              location: 'Calle Falsa 123',
+              id: 'evento-id-secreto',
+              email: 'cliente@ejemplo.test',
+            },
+          ],
+        },
+      },
+    };
+    const googleHostil: Google = (url) =>
+      url === URL_TOKEN
+        ? jsonResp({ access_token: TOKEN, expires_in: 3600 })
+        : jsonResp(HOSTIL_HORAS);
+
+    it('la respuesta solo lleva fecha, duracion y horariosDisponibles', async () => {
+      const g = crear(googleHostil);
+      const r = await g.pedir('/horarios?fecha=2027-04-10&duracion=30', conOrigen(PRODUCCION));
+      const texto = JSON.stringify([...r.headers]) + (await r.clone().text());
+      for (const prohibido of [
+        'Maria',
+        'Calle Falsa',
+        'evento-id-secreto',
+        'cliente@',
+        TOKEN,
+        CORREO,
+      ]) {
+        assert.ok(!texto.includes(prohibido), `no debe contener ${prohibido}`);
+      }
+      assert.deepEqual(Object.keys(await r.json()).sort(), [
+        'duracion',
+        'fecha',
+        'horariosDisponibles',
+      ]);
+    });
+
+    it('la caché interna guarda solo instantes y no datos de las actuaciones', async () => {
+      const g = crear(googleHostil);
+      await g.pedir('/horarios?fecha=2027-04-10&duracion=30');
+      const [clave] = g.internas();
+      const guardado = JSON.parse(await g.cache.entradas.get(clave)!.text()) as object[];
+      assert.equal(guardado.length, 1);
+      for (const bloque of guardado) {
+        assert.deepEqual(Object.keys(bloque).sort(), ['fin', 'inicio']);
+      }
+    });
+
+    it('los errores no escriben datos en el log', async () => {
+      const espias = (['log', 'info', 'warn', 'error', 'debug'] as const).map((m) =>
+        mock.method(console, m, () => {}),
+      );
+      const g = crear((url) =>
+        url === URL_TOKEN ? jsonResp({ access_token: TOKEN, expires_in: 3600 }) : jsonResp({}, 500),
+      );
+      await g.pedir('/horarios?fecha=2027-04-10&duracion=30');
+      const escrito = espias
+        .flatMap((e) => e.mock.calls.map((c) => JSON.stringify(c.arguments)))
+        .join(' ');
+      for (const prohibido of [TOKEN, CORREO, CALENDARIO]) {
+        assert.ok(!escrito.includes(prohibido), `no debe escribir ${prohibido}`);
+      }
+    });
   });
 });

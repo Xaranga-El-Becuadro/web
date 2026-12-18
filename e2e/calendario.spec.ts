@@ -135,6 +135,7 @@ test.describe('calendario: comportamiento', () => {
     await page.locator('#contacto-nombre').fill('Ana');
     await page.locator('#contacto-tipoEvento').selectOption('fallas');
     await page.locator('#contacto-localidad').fill('Silla');
+    await page.locator('#contacto-duracionHoras').fill('2');
     await page.locator('#contacto-fecha').fill(fecha);
     const abiertas: string[] = [];
     page.context().on('request', (r) => r.url().includes('wa.me') && abiertas.push(r.url()));
@@ -204,11 +205,14 @@ test.describe('calendario: comportamiento', () => {
     // Un día desconocido se puede elegir y el formulario se envía igualmente.
     await page
       .locator(`${DIA}.calendario__dia--desconocido:not([aria-disabled="true"])`)
-      .first()
+      .last()
       .click();
     await page.locator('#contacto-nombre').fill('Ana');
     await page.locator('#contacto-tipoEvento').selectOption('fallas');
     await page.locator('#contacto-localidad').fill('Silla');
+    // Sin datos del calendario, la hora se escribe a mano.
+    await page.locator('#contacto-duracionHoras').fill('2');
+    await page.locator('#contacto-hora').fill('12:00');
     const peticion = page.context().waitForEvent('request', (r) => r.url().includes('wa.me'));
 
     await page.getByRole('button', { name: /WhatsApp/ }).click();

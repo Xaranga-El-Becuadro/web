@@ -30,9 +30,28 @@ export interface ModuloMock {
 /** Carga bajo demanda los datos de prueba. */
 export type CargadorMock = () => Promise<ModuloMock>;
 
+/** Respuesta de `GET /horarios?fecha=AAAA-MM-DD&duracion=N`. */
+export interface RespuestaHorarios {
+  /** `AAAA-MM-DD`. */
+  readonly fecha: string;
+  /** Minutos. */
+  readonly duracion: number;
+  /** Horas de inicio `HH:mm`, únicas y ordenadas. */
+  readonly horariosDisponibles: readonly string[];
+}
+
+export interface ModuloMockHorarios {
+  generarHorariosMock(fecha: string, duracionMin: number, ahora?: Date): RespuestaHorarios;
+}
+
+/** Carga bajo demanda los datos de prueba de las horas. */
+export type CargadorMockHorarios = () => Promise<ModuloMockHorarios>;
+
 export interface ConfigDisponibilidad {
-  /** URL del endpoint; `null` hace que el servicio use datos de prueba. */
+  /** URL del endpoint mensual; `null` hace que el servicio use datos de prueba. */
   readonly url: string | null;
+  /** URL del endpoint de horas; `null` hace que el servicio use datos de prueba. */
+  readonly urlHorarios: string | null;
   /** Meses por delante del actual que se pueden consultar. */
   readonly mesesFuturos: number;
 }

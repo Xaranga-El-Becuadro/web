@@ -137,7 +137,6 @@
       "fecha": "Fecha del evento",
       "localidad": "Localidad",
       "hora": "Hora de inicio",
-      "duracion": "Duración aproximada",
       "observaciones": "Observaciones"
     },
     "placeholders": {
@@ -148,15 +147,39 @@
     "tiposEvento": {
       "otros": "Otros"
     },
-    "duraciones": {
-      "por-determinar": "Por determinar",
-      "1h": "1 hora",
-      "1h30": "1 hora y media",
-      "2h": "2 horas",
-      "2h30": "2 horas y media",
-      "3h": "3 horas",
-      "4h": "4 horas",
-      "mas-4h": "Más de 4 horas"
+    "duracion": {
+      "leyenda": "Duración",
+      "horas": "Horas",
+      "minutos": "Minutos",
+      "masDe24": "¿Más de 24 h? Escríbenos por WhatsApp"
+    },
+    "hora": {
+      "elige": "Elige una hora",
+      "ayuda": "Elige primero fecha y duración",
+      "buscando": "Buscando horas…",
+      "encontradas": "{{n}} horas disponibles",
+      "encontradasUna": "1 hora disponible",
+      "descartada": "La hora que habías elegido ya no está disponible. Elige otra.",
+      "sinHoras": "No tenemos horarios disponibles para la duración seleccionada. Contacta con nosotros y estudiaremos otras posibilidades.",
+      "sinComprobar": "No podemos comprobar la disponibilidad ahora. Escribe la hora de inicio y la confirmaremos por WhatsApp.",
+      "franjas": {
+        "madrugada": "Madrugada (00:00–05:50)",
+        "manana": "Mañana (06:00–11:50)",
+        "tarde": "Tarde (12:00–19:50)",
+        "noche": "Noche (20:00–23:50)"
+      }
+    },
+    "resumen": {
+      "titulo": "Resumen",
+      "fecha": "Fecha",
+      "inicio": "Hora de inicio",
+      "duracion": "Duración",
+      "fin": "Finalización",
+      "finOtroDia": "{{fecha}} a las {{hora}}",
+      "nota": "La disponibilidad es orientativa y está sujeta a confirmación por parte de la xaranga."
+    },
+    "consulta": {
+      "boton": "Consultar por WhatsApp"
     },
     "contador": "{{actual}} / {{max}} caracteres",
     "errores": {
@@ -168,7 +191,12 @@
       "fechaInvalida": "Introduce una fecha válida.",
       "fechaPasada": "La fecha no puede ser anterior a hoy.",
       "fechaOcupada": "Esa fecha no está disponible. Elige otro día.",
-      "opcionInvalida": "Elige una de las opciones de la lista."
+      "opcionInvalida": "Elige una de las opciones de la lista.",
+      "duracionInvalida": "La duración mínima es de 30 minutos.",
+      "duracionExcesiva": "La duración máxima es de 24 horas.",
+      "horaNoDisponible": "Elige una hora disponible de la lista.",
+      "horaInvalida": "Escribe una hora válida (HH:mm).",
+      "horaPasada": "Esa hora no cumple la antelación mínima de 6 horas."
     },
     "boton": "Solicitar presupuesto por WhatsApp",
     "cancelar": "Cancelar",
@@ -260,6 +288,13 @@
       "localidad": "📍 Localidad:",
       "hora": "🕐 Hora de inicio:",
       "duracion": "⏳ Duración:",
+      "finalizacion": "🏁 Finalización:",
+      "consulta": "⚠️ Consulta excepcional:",
+      "motivos": {
+        "sinHoras": "sin horarios disponibles",
+        "sinComprobar": "no se ha podido comprobar",
+        "mas24h": "más de 24 horas"
+      },
       "observaciones": "📝 Observaciones:",
       "porDeterminar": "Por determinar",
       "despedida": "¡Muchas gracias!"

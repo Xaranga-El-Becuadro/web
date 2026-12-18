@@ -1,10 +1,17 @@
 import { DOCUMENT } from '@angular/common';
 import { inject, Injectable } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { DURACIONES, TIPOS_EVENTO } from '../contacto.data';
-import { SolicitudContacto } from '../contacto.model';
+import { TIPOS_EVENTO } from '../contacto.data';
+import { ConsultaExcepcional, SolicitudContacto } from '../contacto.model';
+import { finDeActuacion, formatearDuracion } from '../contacto.utilidades';
 
 const TELEFONO_VALIDO = /^\d{8,15}$/;
+
+const CLAVES_MOTIVO: Record<ConsultaExcepcional, string> = {
+  'sin-horas': 'contacto.mensaje.motivos.sinHoras',
+  'sin-comprobar': 'contacto.mensaje.motivos.sinComprobar',
+  'mas-24h': 'contacto.mensaje.motivos.mas24h',
+};
 
 @Injectable({ providedIn: 'root' })
 export class Whatsapp {
@@ -27,7 +34,8 @@ export class Whatsapp {
     const t = (clave: string) => this.traductor.instant(clave);
     const porDeterminar = t('contacto.mensaje.porDeterminar');
     const evento = TIPOS_EVENTO.find((tipo) => tipo.id === solicitud.tipoEvento);
-    const duracion = DURACIONES.find((opcion) => opcion.id === solicitud.duracion);
+    const conDuracion = solicitud.duracionMin > 0;
+    const conHora = solicitud.hora !== '';
 
     const lineas = [
       t('contacto.mensaje.saludo'),
@@ -38,9 +46,18 @@ export class Whatsapp {
       `${t('contacto.mensaje.evento')} ${evento ? t(evento.clave) : porDeterminar}`,
       `${t('contacto.mensaje.fecha')} ${this.formatearFecha(solicitud.fecha)}`,
       `${t('contacto.mensaje.localidad')} ${solicitud.localidad}`,
-      `${t('contacto.mensaje.hora')} ${solicitud.hora || porDeterminar}`,
-      `${t('contacto.mensaje.duracion')} ${duracion ? t(duracion.clave) : porDeterminar}`,
+      `${t('contacto.mensaje.hora')} ${conHora ? solicitud.hora : porDeterminar}`,
+      `${t('contacto.mensaje.duracion')} ${conDuracion ? formatearDuracion(solicitud.duracionMin) : porDeterminar}`,
     ];
+    if (conHora && conDuracion) {
+      const fin = finDeActuacion(solicitud.fecha, solicitud.hora, solicitud.duracionMin);
+      lineas.push(
+        `${t('contacto.mensaje.finalizacion')} ${this.formatearFecha(fin.fecha)} ${fin.hora}`,
+      );
+    }
+    if (solicitud.consulta) {
+      lineas.push('', `${t('contacto.mensaje.consulta')} ${t(CLAVES_MOTIVO[solicitud.consulta])}`);
+    }
     if (solicitud.observaciones) {
       lineas.push('', `${t('contacto.mensaje.observaciones')} ${solicitud.observaciones}`);
     }

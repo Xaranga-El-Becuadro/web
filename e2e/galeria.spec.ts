@@ -78,7 +78,9 @@ test.describe('galería: filtros y «Ver más»', () => {
 
     await page.getByRole('button', { name: 'Vídeos' }).click();
     await expect(page.locator(ITEMS)).toHaveCount(4);
-    await expect(page.locator('#galeria app-youtube-player')).toHaveCount(4);
+    // Los cuatro vídeos son dos de YouTube y dos de TikTok.
+    await expect(page.locator('#galeria app-youtube-player')).toHaveCount(2);
+    await expect(page.locator('#galeria app-tiktok-player')).toHaveCount(2);
     await expect(page.getByRole('button', { name: 'Vídeos' })).toHaveAttribute(
       'aria-pressed',
       'true',
@@ -87,13 +89,14 @@ test.describe('galería: filtros y «Ver más»', () => {
     await page.getByRole('button', { name: 'Fotografías' }).click();
     await expect(page.locator(ITEMS)).toHaveCount(4);
     await expect(page.locator('#galeria app-youtube-player')).toHaveCount(0);
+    await expect(page.locator('#galeria app-tiktok-player')).toHaveCount(0);
 
     await page.getByRole('button', { name: 'Todo' }).click();
     await expect(page.locator(ITEMS)).toHaveCount(4);
   });
 
   test('el bloque de Instagram enlaza al perfil en una pestaña nueva', async ({ page }) => {
-    const enlace = page.locator('#galeria .galeria__instagram a');
+    const enlace = page.locator('#galeria .galeria__redes a[href*="instagram.com"]');
 
     await expect(enlace).toHaveAttribute('href', 'https://www.instagram.com/xarangaelbecuadro/');
     await expect(enlace).toHaveAttribute('target', '_blank');

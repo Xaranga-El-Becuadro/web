@@ -62,6 +62,10 @@
                 {
                   "replace": "src/app/features/contacto/servicios/disponibilidad.origen.ts",
                   "with": "src/app/features/contacto/servicios/disponibilidad.origen.desarrollo.ts"
+                },
+                {
+                  "replace": "src/app/features/contacto/servicios/horarios.origen.ts",
+                  "with": "src/app/features/contacto/servicios/horarios.origen.desarrollo.ts"
                 }
               ]
             }

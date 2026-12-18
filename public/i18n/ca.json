@@ -137,7 +137,6 @@
       "fecha": "Data de l'esdeveniment",
       "localidad": "Localitat",
       "hora": "Hora d'inici",
-      "duracion": "Duració aproximada",
       "observaciones": "Observacions"
     },
     "placeholders": {
@@ -148,15 +147,39 @@
     "tiposEvento": {
       "otros": "Altres"
     },
-    "duraciones": {
-      "por-determinar": "Per determinar",
-      "1h": "1 hora",
-      "1h30": "1 hora i mitja",
-      "2h": "2 hores",
-      "2h30": "2 hores i mitja",
-      "3h": "3 hores",
-      "4h": "4 hores",
-      "mas-4h": "Més de 4 hores"
+    "duracion": {
+      "leyenda": "Duració",
+      "horas": "Hores",
+      "minutos": "Minuts",
+      "masDe24": "Més de 24 h? Escriu-nos per WhatsApp"
+    },
+    "hora": {
+      "elige": "Tria una hora",
+      "ayuda": "Tria primer la data i la duració",
+      "buscando": "Buscant hores…",
+      "encontradas": "{{n}} hores disponibles",
+      "encontradasUna": "1 hora disponible",
+      "descartada": "L'hora que havies triat ja no està disponible. Tria'n una altra.",
+      "sinHoras": "No tenim horaris disponibles per a la duració seleccionada. Contacta amb nosaltres i estudiarem altres possibilitats.",
+      "sinComprobar": "Ara mateix no podem comprovar la disponibilitat. Escriu l'hora d'inici i la confirmarem per WhatsApp.",
+      "franjas": {
+        "madrugada": "Matinada (00:00–05:50)",
+        "manana": "Matí (06:00–11:50)",
+        "tarde": "Vesprada (12:00–19:50)",
+        "noche": "Nit (20:00–23:50)"
+      }
+    },
+    "resumen": {
+      "titulo": "Resum",
+      "fecha": "Data",
+      "inicio": "Hora d'inici",
+      "duracion": "Duració",
+      "fin": "Finalització",
+      "finOtroDia": "{{fecha}} a les {{hora}}",
+      "nota": "La disponibilitat és orientativa i està subjecta a confirmació per part de la xaranga."
+    },
+    "consulta": {
+      "boton": "Consultar per WhatsApp"
     },
     "contador": "{{actual}} / {{max}} caràcters",
     "errores": {
@@ -168,7 +191,12 @@
       "fechaInvalida": "Introdueix una data vàlida.",
       "fechaPasada": "La data no pot ser anterior a hui.",
       "fechaOcupada": "Eixa data no està disponible. Tria un altre dia.",
-      "opcionInvalida": "Tria una de les opcions de la llista."
+      "opcionInvalida": "Tria una de les opcions de la llista.",
+      "duracionInvalida": "La duració mínima és de 30 minuts.",
+      "duracionExcesiva": "La duració màxima és de 24 hores.",
+      "horaNoDisponible": "Tria una hora disponible de la llista.",
+      "horaInvalida": "Escriu una hora vàlida (HH:mm).",
+      "horaPasada": "Aquesta hora no compleix l'antelació mínima de 6 hores."
     },
     "boton": "Sol·licitar pressupost per WhatsApp",
     "cancelar": "Cancel·lar",
@@ -260,6 +288,13 @@
       "localidad": "📍 Localitat:",
       "hora": "🕐 Hora d'inici:",
       "duracion": "⏳ Duració:",
+      "finalizacion": "🏁 Finalització:",
+      "consulta": "⚠️ Consulta excepcional:",
+      "motivos": {
+        "sinHoras": "sense horaris disponibles",
+        "sinComprobar": "no s'ha pogut comprovar",
+        "mas24h": "més de 24 hores"
+      },
       "observaciones": "📝 Observacions:",
       "porDeterminar": "Per determinar",
       "despedida": "Moltes gràcies!"

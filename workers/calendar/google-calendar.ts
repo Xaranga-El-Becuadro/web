@@ -48,6 +48,8 @@ export const GRANT_TYPE = 'urn:ietf:params:oauth:grant-type:jwt-bearer';
 const VIGENCIA_JWT_S = 3600;
 /** El token se renueva con este margen antes de caducar. */
 const MARGEN_RENOVACION_MS = 5 * MS_MINUTO;
+/** Días que se piden por detrás del último día del mes (cubren 24 h de duración más la separación). */
+const DIAS_DESPUES = 3;
 
 interface Credenciales {
   calendarId: string;
@@ -212,8 +214,9 @@ function aInstante(valor: unknown): number {
 }
 
 /**
- * Bloques ocupados del calendario en el mes `AAAA-MM`, desde las 00:00 del día anterior (por las
- * actuaciones que acaban de madrugada) hasta las 00:00 del mes siguiente.
+ * Bloques ocupados del calendario para el mes `AAAA-MM`, ampliado: desde las 00:00 del día anterior
+ * al primero hasta las 00:00 del tercer día posterior al último. Un inicio de cualquier fecha del
+ * mes con la duración máxima (24 h) y la separación llega a 2 días y 90 min después de su fecha.
  * Cualquier fallo, o un `errors` no vacío, lanza `ErrorGoogle`: nunca se interpreta como «libre».
  */
 export async function consultarOcupacion(
@@ -224,7 +227,9 @@ export async function consultarOcupacion(
   const credenciales = leerCredenciales(env);
   const dias = diasDelMes(mes);
   const timeMin = new Date(inicioDelDia(sumarDias(dias[0], -1))).toISOString();
-  const timeMax = new Date(inicioDelDia(sumarDias(dias[dias.length - 1], 1))).toISOString();
+  const timeMax = new Date(
+    inicioDelDia(sumarDias(dias[dias.length - 1], DIAS_DESPUES)),
+  ).toISOString();
 
   const token = await obtenerToken(credenciales, deps);
   const respuesta = await llamar(deps, URL_FREEBUSY, {

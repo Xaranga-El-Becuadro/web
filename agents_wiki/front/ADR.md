@@ -14,9 +14,9 @@ description: Decisiones técnicas no obvias de la web y alternativas descartadas
 ## ADR-02 · Los datos son archivos TypeScript estáticos
 
 - **Contexto:** la web es pública y de solo lectura; la gestión privada pertenece a otro repositorio.
-- **Decisión:** los datos de negocio (servicios, galería, textos) viven en `*.data.ts` dentro de cada feature, con claves de traducción. La única excepción es la disponibilidad del calendario, que se consulta a un Worker de solo lectura (ADR-35).
+- **Decisión:** los datos de negocio (servicios, galería, textos) viven en `*.data.ts` dentro de cada feature, con claves de traducción. Las únicas excepciones son la disponibilidad del calendario y las horas de inicio, que se consultan a un Worker de solo lectura (ADR-35).
 - **Alternativas descartadas:** backend o base de datos y servicios HTTP para el contenido: complejidad y coste de mantenimiento innecesarios para el contenido actual.
-- **Consecuencias:** cambiar un dato exige una nueva compilación y despliegue. No hay carpeta `api/` ni repositorios; el único servicio HTTP de negocio es `features/contacto/servicios/disponibilidad.ts`.
+- **Consecuencias:** cambiar un dato exige una nueva compilación y despliegue. No hay carpeta `api/` ni repositorios; los únicos servicios HTTP de negocio son `features/contacto/servicios/disponibilidad.ts` y `features/contacto/servicios/horarios.ts`.
 
 ## ADR-03 · La contratación se hace por WhatsApp sin servidor
 
@@ -238,28 +238,28 @@ description: Decisiones técnicas no obvias de la web y alternativas descartadas
 ## ADR-35 · La disponibilidad se sirve desde un tercer Worker de solo lectura
 
 - **Contexto:** los responsables gestionan las actuaciones en Google Calendar y la web, estática, debe mostrar su disponibilidad sin exponer datos ni usar servicios de pago.
-- **Decisión:** un Worker `web-calendar` (rama `main`, `api.xarangaelbecuadro.com`, su propio `wrangler.jsonc` en `workers/calendar/`) consulta `freeBusy` con una cuenta de servicio y expone solo `GET /disponibilidad?mes=AAAA-MM` con fecha y estado. Las credenciales viven solo en Worker Secrets.
+- **Decisión:** un Worker `web-calendar` (rama `main`, `api.xarangaelbecuadro.com`, su propio `wrangler.jsonc` en `workers/calendar/`) consulta `freeBusy` con una cuenta de servicio y expone solo dos rutas de lectura: `GET /disponibilidad?mes=AAAA-MM`, con fecha y estado, y `GET /horarios?fecha=AAAA-MM-DD&duracion=N`, con las horas de inicio. Las credenciales viven solo en Worker Secrets.
 - **Alternativas descartadas:** iframe de Google Calendar, que no permite estados propios, accesibilidad ni privacidad; añadir la API al Worker `web` o `web-production`, que mezclaría la autenticación de desarrollo con una API pública; base de datos o KV, por estado y coste.
 - **Consecuencias:** hay tres Workers y un `push` a `main` dispara dos builds; la web ya no es solo estática y ADR-02 y ADR-03 se acotan a los datos de negocio. Se comprueba con los tests del Worker y con `curl` tras desplegar ([calendario](calendario.md)).
 
-## ADR-36 · El estado de cada día se calcula por huecos y los pendientes se marcan con «Mostrar como»
+## ADR-36 · El estado de cada día se deriva de las horas de inicio válidas y los pendientes se marcan con «Mostrar como»
 
-- **Contexto:** `freeBusy` solo da bloques ocupados, sin título ni estado, y una xaranga puede tener varias actuaciones el mismo día.
-- **Decisión:** actuación mínima de 30 minutos, margen de 60 minutos por lado, franja de todo el día y corte de madrugada a las 06:00 (un fin posterior deja ocupado el día siguiente entero). Estados `disponible`, `parcial` y `ocupado`. Los pendientes del cliente se marcan «Disponible» (no bloquean) y los de la xaranga «Ocupado».
-- **Alternativas descartadas:** un segundo calendario de pendientes, por el secreto y el servicio extra; un estado binario por día, que anuncia libre un día casi lleno; distinguir desplazamientos, porque `freeBusy` no da la localización.
-- **Consecuencias:** la convención depende de que los responsables marquen bien los eventos; el comportamiento de `freeBusy` se comprobó con un calendario de pruebas. Se verifica con los tests de `disponibilidad.spec.ts`.
+- **Contexto:** `freeBusy` solo da bloques ocupados, sin título ni estado, y una xaranga puede tener varias actuaciones el mismo día; el estado del mes y el desplegable de horas de Contacto deben coincidir siempre.
+- **Decisión:** actuación mínima de 30 minutos, separación de 90 minutos por lado (margen de 60 y transporte de 30, valores separados en `workers/calendar/reglas.ts`) y 24 horas al día, sin corte de madrugada. Un día es `disponible` si valen todas las horas de inicio para 30 minutos, `parcial` si vale alguna y `ocupado` si no vale ninguna. Los pendientes del cliente se marcan «Disponible» (no bloquean) y los de la xaranga «Ocupado».
+- **Alternativas descartadas:** un segundo calendario de pendientes, por el secreto y el servicio extra; un estado binario por día, que anuncia libre un día casi lleno; distinguir desplazamientos, porque `freeBusy` no da la localización; un cálculo de huecos aparte para el mes, porque puede dar días `parcial` sin horas; mantener el corte de las 06:00, que deja de tener sentido sin franja máxima.
+- **Consecuencias:** `calcularMes` y `/horarios` usan el mismo código (`workers/calendar/horarios.ts`); la convención depende de que los responsables marquen bien los eventos. Se verifica con los tests de `disponibilidad.spec.ts` y `horarios.spec.ts`, incluida la coherencia entre estado y horas en un mes entero; el comportamiento de `freeBusy` con eventos recurrentes y de día completo falta por comprobar con el calendario real.
 
 ## ADR-37 · La API pública solo se protege con validación y caché, sin límite de peticiones propio
 
 - **Contexto:** el endpoint es público, CORS no es autenticación y no se pueden contratar servicios.
-- **Decisión:** validar `mes` y su rango, caché de 5 minutos por mes, `503` genérico no cacheado con memoria de 30 segundos tras un error y ningún parámetro de calendario controlado por el cliente.
+- **Decisión:** validar `mes` (o `fecha` y `duracion`) y su rango, caché de 5 minutos por mes, `503` genérico no cacheado con memoria de 30 segundos tras un error y ningún parámetro de calendario controlado por el cliente.
 - **Alternativas descartadas:** el binding de Rate Limiting y reglas de WAF automatizadas, porque el responsable prefirió no añadirlos; cachear los errores en la caché de 5 minutos, que mantendría el fallo tras recuperarse Google.
 - **Consecuencias:** como mucho 13 meses distintos por ventana y centro de datos llegan a Google; una regla de WAF queda como medida manual opcional. Se comprueba con los tests de caché y validación.
 
 ## ADR-38 · El calendario es una tarjeta oscura con iconos por estado y `npm start` usa datos de prueba
 
 - **Contexto:** Contacto tiene fondo verde, donde un «disponible» verde no se distinguiría, y `npm start` no debe necesitar credenciales ni la API.
-- **Decisión:** calendario propio dentro de `features/contacto/`, en una tarjeta oscura con color, icono y texto por estado y accesibilidad de cuadrícula. En `development`, `fileReplacements` sustituye la configuración (sin URL) y `servicios/disponibilidad.origen.ts` por una versión que carga el mock bajo demanda, de modo que el mock no llega al bundle de producción.
+- **Decisión:** calendario propio dentro de `features/contacto/`, en una tarjeta oscura con color, icono y texto por estado y accesibilidad de cuadrícula. En `development`, `fileReplacements` sustituye la configuración (sin URLs) y `servicios/disponibilidad.origen.ts` y `servicios/horarios.origen.ts` por versiones que cargan el mock bajo demanda, de modo que el mock no llega al bundle de producción.
 - **Alternativas descartadas:** dibujar sobre el verde, por contraste; un proveedor por entorno en `app.config` o un `import()` del mock desde el servicio, porque dejarían el mock en el bundle de producción; una librería de calendario, por dependencia innecesaria.
 - **Consecuencias:** el estado `desconocido` nunca invalida el formulario; la altura del calendario se reserva con alturas medidas que hay que revisar si cambia el calendario. Se comprueba con los tests del componente y los de Playwright.
 
@@ -276,3 +276,31 @@ description: Decisiones técnicas no obvias de la web y alternativas descartadas
 - **Decisión:** cada foto se redimensiona (con `sharp`, una vez, fuera del repo) a su tamaño de pantalla con margen para pantallas 2×: Nosotros 1600 px de ancho, servicios 720×900 recortadas a 4:5, galería 1600 px de ancho, logo 128 px, todas `.webp` de calidad ~75. `scripts/seo/generar.ts` añade a `_headers` `Cache-Control: public, max-age=604800, stale-while-revalidate=86400` para `/images/*` y `/fonts/*`. La miniatura del vídeo de Inicio se pide con `loading="eager"` y `fetchpriority="high"` (`prioritaria` de `youtube-player`) y `index.html` hace `preconnect` a `i.ytimg.com`.
 - **Alternativas descartadas:** `srcset` y varios anchos por foto o `NgOptimizedImage` (ADR-18), por la complejidad que ahora no compensa; `immutable` y un año de caché, porque los nombres no llevan hash y una foto sustituida quedaría vieja; AVIF, por mantener un solo formato.
 - **Consecuencias:** las fotos nuevas deben prepararse a esos tamaños antes de subirlas; las originales siguen en el historial de git. En desarrollo el Worker de autenticación responde con `Cache-Control: private, no-store`, así que allí las imágenes se descargan en cada visita aunque pesen poco: la mejora de la caché se nota en producción.
+
+## ADR-41 · Las horas de inicio se calculan por tiempo real con una sola función
+
+- **Contexto:** hay que dar horas cada 10 minutos con cambios de hora, cruces de medianoche y poco presupuesto de CPU en el Worker (unos 10 ms por petición en el plan gratuito).
+- **Decisión:** los candidatos se generan desde la medianoche local en pasos reales de 10 minutos, con la etiqueta por desplazamiento y sin `Intl` por candidato; en octubre solo se ofrece la primera repetición (horario de verano) y en marzo no existen las horas saltadas. Los bloques se amplían una sola vez y los candidatos se comparan con dos punteros sin volver a aplicar el margen.
+- **Alternativas descartadas:** comparar cada candidato con cada bloque usando `Intl`, por CPU; reloj de pared para la duración, por finales erróneos.
+- **Consecuencias:** la actuación pertenece a su fecha de inicio y la duración es tiempo real también en el cliente (`finDeActuacion`); los tests de cambio de hora (2027-03-28 y 2027-10-31) son obligatorios.
+
+## ADR-42 · Los intervalos ocupados se comparten en una clave interna de la caché
+
+- **Contexto:** el mes y las horas necesitan los mismos intervalos privados y no se debe llamar a Google en cada cambio de duración; el cuerpo mensual público no sirve para calcular horas.
+- **Decisión:** el Worker guarda los bloques del mes ampliado 5 minutos en `caches.default` bajo la clave interna `/__bloques?mes=AAAA-MM`, que ninguna ruta sirve; `/horarios` responde con `Cache-Control: public, max-age=60` y no guarda su respuesta. La consulta en vuelo y la memoria de errores se comparten entre los dos endpoints. Se acepta que la lista de horas deje deducir huecos, porque no lleva datos de las actuaciones.
+- **Alternativas descartadas:** guardar los intervalos en la memoria del isolate, por más consultas y más riesgo de cuota; `no-store` en `/horarios`, porque cada cambio del formulario llegaría al Worker; una caché por fecha y duración, porque multiplica entradas sin ahorrar consultas a Google.
+- **Consecuencias:** una consulta a Google por mes y 5 minutos; el desfase máximo con Google Calendar es de 5 minutos. Los tests cubren la clave interna, la concurrencia y la privacidad; el comportamiento real de la clave interna en el dominio propio está por comprobar.
+
+## ADR-43 · Las reglas viven en el Worker y el cliente copia lo que usa
+
+- **Contexto:** Angular no puede importar de `/workers` ni al revés, pero el cliente y el Worker deben coincidir en las reglas.
+- **Decisión:** `workers/calendar/reglas.ts` manda; `core/config/disponibilidad.reglas.ts` guarda la copia mínima (paso, duración mínima y máxima y antelación), sin imports, y un test del Worker lee ese fichero y las configuraciones como texto y falla si difieren.
+- **Alternativas descartadas:** que la API exponga las reglas, por la petición previa; un JSON compartido, por romper la independencia de `/workers`.
+- **Consecuencias:** cambiar una regla que usa el cliente obliga a cambiar las dos y el test lo comprueba.
+
+## ADR-44 · La hora es obligatoria y, si no se puede comprobar, se escribe a mano con consulta por WhatsApp
+
+- **Contexto:** el formulario no puede bloquear al cliente si falla la API ni ofrecer horas que no existen.
+- **Decisión:** la hora de inicio es obligatoria y se elige de la lista de `/horarios`; con la API caída, una espera de más de 8 s o un mes sin datos pasa a un campo de hora a mano, con formato `HH:mm` y, hoy, antelación de 6 horas. Hoy se pinta `pasado` cuando ahora más 6 horas supera las 23:50. La consulta excepcional (sin horas, no comprobado o más de 24 horas) añade una línea al mismo mensaje de WhatsApp y, salvo en «no comprobado», se envía con un botón que solo exige nombre, tipo, fecha y localidad. Las horas se piden con espera de 400 ms y se cancela la petición obsoleta.
+- **Alternativas descartadas:** hora opcional con «por determinar», porque dejaría de comprobarse; bloquear el formulario sin API; exigir todo el formulario válido para la consulta excepcional, imposible con más de 24 horas; un `input type="time"` como campo principal, que no puede ofrecer solo las horas disponibles; un modal o paso aparte, por la fricción.
+- **Consecuencias:** el cliente siempre puede contactar y la comprobación de huecos solo se salta cuando no hay datos; la hora elegida se vacía con un aviso si deja de estar disponible al cambiar la fecha o la duración.

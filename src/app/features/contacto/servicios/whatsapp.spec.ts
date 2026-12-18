@@ -12,8 +12,9 @@ const SOLICITUD: SolicitudContacto = {
   fecha: '2026-12-07',
   localidad: 'Silla',
   hora: '18:30',
-  duracion: '2h',
+  duracionMin: 150,
   observaciones: 'Con pasacalles',
+  consulta: null,
 };
 
 const MENSAJE_ES = [
@@ -26,7 +27,8 @@ const MENSAJE_ES = [
   '📅 Fecha: 07/12/2026',
   '📍 Localidad: Silla',
   '🕐 Hora de inicio: 18:30',
-  '⏳ Duración: 2 horas',
+  '⏳ Duración: 2 h 30 min',
+  '🏁 Finalización: 07/12/2026 21:00',
   '',
   '📝 Observaciones: Con pasacalles',
   '',
@@ -43,7 +45,8 @@ const MENSAJE_CA = [
   '📅 Data: 07/12/2026',
   '📍 Localitat: Silla',
   "🕐 Hora d'inici: 18:30",
-  '⏳ Duració: 2 hores',
+  '⏳ Duració: 2 h 30 min',
+  '🏁 Finalització: 07/12/2026 21:00',
   '',
   '📝 Observacions: Amb passacarrers',
   '',
@@ -81,19 +84,86 @@ describe('Whatsapp', () => {
       const mensaje = servicio.construirMensaje({ ...SOLICITUD, observaciones: '' });
 
       expect(mensaje).not.toContain('Observaciones');
-      expect(mensaje).toContain('⏳ Duración: 2 horas\n\n¡Muchas gracias!');
+      expect(mensaje).toContain('🏁 Finalización: 07/12/2026 21:00\n\n¡Muchas gracias!');
       expect(mensaje).not.toContain('\n\n\n');
     });
 
-    it('hora vacía y duración por determinar salen como «Por determinar»', () => {
+    it('incluye hora de inicio, duración y finalización', () => {
+      const mensaje = servicio.construirMensaje(SOLICITUD);
+
+      expect(mensaje).toContain('🕐 Hora de inicio: 18:30');
+      expect(mensaje).toContain('⏳ Duración: 2 h 30 min');
+      expect(mensaje).toContain('🏁 Finalización: 07/12/2026 21:00');
+    });
+
+    it('la finalización lleva la fecha del día siguiente si cruza la medianoche', () => {
+      const mensaje = servicio.construirMensaje({ ...SOLICITUD, hora: '23:00' });
+
+      expect(mensaje).toContain('🏁 Finalización: 08/12/2026 01:30');
+    });
+
+    it('una duración de 24 h acaba a la misma hora del día siguiente', () => {
+      const mensaje = servicio.construirMensaje({ ...SOLICITUD, duracionMin: 1440 });
+
+      expect(mensaje).toContain('⏳ Duración: 24 h');
+      expect(mensaje).toContain('🏁 Finalización: 08/12/2026 18:30');
+    });
+
+    it('sin consulta excepcional no hay línea de consulta', () => {
+      expect(servicio.construirMensaje(SOLICITUD)).not.toContain('Consulta excepcional');
+    });
+
+    it.each([
+      ['sin-horas', 'sin horarios disponibles'],
+      ['sin-comprobar', 'no se ha podido comprobar'],
+      ['mas-24h', 'más de 24 horas'],
+    ] as const)('consulta excepcional «%s» añade su línea', (consulta, motivo) => {
+      const mensaje = servicio.construirMensaje({ ...SOLICITUD, consulta });
+
+      expect(mensaje).toContain(`⚠️ Consulta excepcional: ${motivo}`);
+      expect(mensaje).not.toContain('\n\n\n');
+    });
+
+    it('la consulta excepcional va en valenciano en su idioma', async () => {
+      await traductor.use('ca');
+
+      expect(servicio.construirMensaje({ ...SOLICITUD, consulta: 'sin-horas' })).toContain(
+        '⚠️ Consulta excepcional: sense horaris disponibles',
+      );
+      expect(servicio.construirMensaje({ ...SOLICITUD, consulta: 'mas-24h' })).toContain(
+        'més de 24 hores',
+      );
+    });
+
+    it('en una consulta sin hora ni duración salen como «Por determinar» y sin finalización', () => {
       const mensaje = servicio.construirMensaje({
         ...SOLICITUD,
         hora: '',
-        duracion: 'por-determinar',
+        duracionMin: 0,
+        consulta: 'sin-comprobar',
       });
 
       expect(mensaje).toContain('🕐 Hora de inicio: Por determinar');
       expect(mensaje).toContain('⏳ Duración: Por determinar');
+      expect(mensaje).not.toContain('Finalización');
+    });
+
+    it('con duración pero sin hora no calcula la finalización', () => {
+      const mensaje = servicio.construirMensaje({ ...SOLICITUD, hora: '', consulta: 'sin-horas' });
+
+      expect(mensaje).toContain('⏳ Duración: 2 h 30 min');
+      expect(mensaje).not.toContain('Finalización');
+    });
+
+    it('en el cambio de hora la finalización usa tiempo real', () => {
+      const mensaje = servicio.construirMensaje({
+        ...SOLICITUD,
+        fecha: '2027-03-28',
+        hora: '00:00',
+        duracionMin: 300,
+      });
+
+      expect(mensaje).toContain('🏁 Finalización: 28/03/2027 06:00');
     });
 
     it('en valenciano la hora vacía sale «Per determinar»', async () => {

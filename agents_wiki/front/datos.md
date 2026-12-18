@@ -1,14 +1,14 @@
 ---
-description: Convenciones de modelos, datos estáticos y configuración, y la única consulta externa, la disponibilidad del calendario
+description: Convenciones de modelos, datos estáticos y configuración, modelo de la solicitud de Contacto y las únicas consultas externas, la disponibilidad del calendario y las horas de inicio
 ---
 
 # Datos
 
-- La web no tiene base de datos ni backend propio para sus contenidos: los datos son archivos TypeScript tipados dentro de cada feature. La única consulta externa es la disponibilidad del calendario, que sirve un Worker de solo lectura (ADR-35 de [ADR.md](ADR.md); ver [calendario de disponibilidad](calendario.md)).
+- La web no tiene base de datos ni backend propio para sus contenidos: los datos son archivos TypeScript tipados dentro de cada feature. Las únicas consultas externas son la disponibilidad del calendario y las horas de inicio, que sirve un Worker de solo lectura (ADR-35 de [ADR.md](ADR.md); ver [calendario de disponibilidad](calendario.md)).
 - `*.model.ts`: interfaces y tipos. `*.data.ts`: datos reales y estáticos. `*.mock.ts`: datos ficticios solo para pruebas y para `npm start` (el de disponibilidad no entra en el bundle de producción). `*.config.ts`: configuración de la aplicación. `*.spec.ts`: pruebas.
 - Los datos usan `readonly`, `as const` y `satisfies` contra su modelo.
 - Los textos traducibles no van en los datos sino en `/public/i18n/`; los datos guardan la clave.
-- No hay carpeta `api/`, ni carpeta global de mocks, ni repositorios. El único servicio HTTP de negocio es `features/contacto/servicios/disponibilidad.ts`.
+- No hay carpeta `api/`, ni carpeta global de mocks, ni repositorios. Los únicos servicios HTTP de negocio son `features/contacto/servicios/disponibilidad.ts` y `features/contacto/servicios/horarios.ts`.
 
 ## Multimedia
 
@@ -20,15 +20,16 @@ description: Convenciones de modelos, datos estáticos y configuración, y la ú
 
 ## Contacto
 
-- `contacto.model.ts` define `SolicitudContacto` (`nombre`, `tipoEvento`, `fecha` como `AAAA-MM-DD`, `localidad`, `hora` como `HH:mm` o vacía, `duracion` y `observaciones`), `TipoEventoId` (id de servicio u `otros`) y `DuracionId`.
-- `contacto.data.ts` exporta `DURACIONES`, `TIPOS_EVENTO` (derivado de `SERVICIOS` más «Otros», sin duplicar la lista), `LIMITES` y `ORDEN_CAMPOS`. La fecha se trata como cadena para evitar desfases UTC (ADR-29 de [ADR.md](ADR.md)).
-- `disponibilidad.model.ts` define `EstadoDisponibilidad`, `EstadoDia`, `DisponibilidadMes`, `EstadoMes`, `ConfigDisponibilidad` y los tipos del mock; el servicio y el mock están en `servicios/`. Los estados que pinta el calendario son los tres de la API más `desconocido` y `pasado`.
+- `contacto.model.ts` define `SolicitudContacto` (`nombre`, `tipoEvento`, `fecha` como `AAAA-MM-DD`, `localidad`, `hora` como `HH:mm` o vacía solo en una consulta excepcional, `duracionMin` en minutos o `0` si no se pudo indicar, `observaciones` y `consulta`), `ConsultaExcepcional` (`sin-horas`, `sin-comprobar` o `mas-24h`; `consulta` es `null` en un envío normal), `TipoEventoId` (id de servicio u `otros`), `FormularioContacto` (con `duracionHoras`, `duracionMinutos` y `hora` en lugar de una duración cerrada) y `GrupoHoras`. No existe `DuracionId`.
+- `contacto.data.ts` exporta `TIPOS_EVENTO` (derivado de `SERVICIOS` más «Otros», sin duplicar la lista), `LIMITES`, `OPCIONES_MINUTOS`, `FRANJAS` y `ORDEN_CAMPOS`. La fecha se trata como cadena para evitar desfases UTC (ADR-29 de [ADR.md](ADR.md)). `contacto.utilidades.ts` reúne las funciones puras de la solicitud (`finDeActuacion`, `agruparHoras`, `formatearDuracion`, `sinInicioHoy`) y `contacto.validadores.ts` los validadores, incluidos `duracionValida` y `horaDisponible`.
+- `disponibilidad.model.ts` define `EstadoDisponibilidad`, `EstadoDia`, `DisponibilidadMes`, `EstadoMes`, `RespuestaHorarios`, `ConfigDisponibilidad` y los tipos de los mocks; los servicios y los mocks están en `servicios/`. Los estados que pinta el calendario son los tres de la API más `desconocido` y `pasado`.
 
 ## Configuración
 
 - `/src/app/core/config/contacto.config.ts`: teléfono de WhatsApp y correo, y el token `TELEFONO_WHATSAPP` que lee el formulario.
 - `/src/app/core/config/redes-sociales.config.ts`: enlaces a redes sociales. Instagram y TikTok tienen URL (el perfil `xarangaelbecuadro` en ambas); Facebook y YouTube siguen vacías.
-- `/src/app/core/config/disponibilidad.config.ts`: URL de la API de disponibilidad y meses futuros consultables (`mesesFuturos`, 12). En `development` se sustituye por `disponibilidad.config.desarrollo.ts`, sin URL, y el servicio usa datos de prueba ([calendario de disponibilidad](calendario.md)).
+- `/src/app/core/config/disponibilidad.config.ts`: URL de la API de disponibilidad (`url`) y de horas (`urlHorarios`) y meses futuros consultables (`mesesFuturos`, 12). En `development` se sustituye por `disponibilidad.config.desarrollo.ts`, sin URLs, y los servicios usan datos de prueba ([calendario de disponibilidad](calendario.md)).
+- `/src/app/core/config/disponibilidad.reglas.ts`: `REGLAS_CLIENTE`, la copia mínima (paso, duración mínima y máxima y antelación) de las reglas que manda el Worker; un test del Worker falla si difieren (ADR-43 de [ADR.md](ADR.md)).
 - Los datos que faltan están vacíos hasta disponer de los reales. Con el teléfono vacío el botón de WhatsApp se muestra deshabilitado y el formulario de Contacto avisa en vez de abrir WhatsApp.
 
 ## Qué no inventar

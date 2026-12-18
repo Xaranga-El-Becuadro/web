@@ -1,5 +1,5 @@
 ---
-description: "Guía del calendario: configurar Google Cloud y el calendario, convención «Mostrar como», secretos y despliegue del Worker web-calendar, dominio, cambio de calendario, rotación de credenciales, gestión desde el móvil, comprobaciones con curl y regla opcional de WAF"
+description: "Guía del calendario: configurar Google Cloud y el calendario, convención «Mostrar como», secretos y despliegue del Worker web-calendar, dominio, cambio de calendario, rotación de credenciales, gestión desde el móvil, comprobaciones con curl (disponibilidad, horas de inicio y caché) y regla opcional de WAF"
 ---
 
 # Configuración y operación del calendario
@@ -25,7 +25,7 @@ description: "Guía del calendario: configurar Google Cloud y el calendario, con
 ## Gestión desde el móvil
 
 - Los responsables crean y editan las actuaciones en Google Calendar, también desde el móvil, y la web se actualiza sola en cuanto caduca la caché (hasta 5 minutos). No hay que tocar nada en la web.
-- Lo único que hay que cuidar es el «Mostrar como» de cada evento: un evento mal marcado bloquea un día que no debe, o deja libre uno ocupado.
+- Lo único que hay que cuidar es el «Mostrar como» de cada evento: un evento mal marcado bloquea un día o unas horas que no debe, o deja libres unas ocupadas.
 
 ## Probar en local
 
@@ -53,7 +53,10 @@ description: "Guía del calendario: configurar Google Cloud y el calendario, con
 
 - Con el origen de producción: `curl -i -H "Origin: https://xarangaelbecuadro.com" "https://api.xarangaelbecuadro.com/disponibilidad?mes=AAAA-MM"` (un mes entre el actual y 12 meses después) → `200`, `Access-Control-Allow-Origin` con ese origen, `Cache-Control: public, max-age=300` y un cuerpo con solo `mes`, `fecha` y `estado`. Lo mismo con `https://dev.xarangaelbecuadro.com`.
 - Con otro origen no debe aparecer `Access-Control-Allow-Origin`; un mes fuera de rango o mal formado → `400`.
-- La segunda petición del mismo mes debe servirse de la caché, sin otra consulta a Google. Si no actúa, se replantea; la caché de Workers solo funciona en un dominio propio. **Pendiente de comprobar** tras conectar el dominio.
+- Horas de inicio: `curl -i -H "Origin: https://xarangaelbecuadro.com" "https://api.xarangaelbecuadro.com/horarios?fecha=AAAA-MM-DD&duracion=120"` (una fecha entre hoy y 12 meses después) → `200`, `Cache-Control: public, max-age=60` y un cuerpo con solo `fecha`, `duracion` y `horariosDisponibles`. Una fecha fuera de rango o una duración que no sea múltiplo de 10 entre 30 y 1440 → `400` (`fecha-invalida` o `duracion-invalida`).
+- Con una actuación de 12:00 a 14:00 en el calendario de pruebas, una duración de 30 minutos debe dar 10:00 y 15:30 (no 10:10 ni 15:20) y una de 120, 08:30 y 15:30 (no 08:40). Ningún día `parcial` del mes puede quedarse sin horas de 30 minutos. Conviene probarlo con una actuación recurrente, una de día completo y otra que cruce la medianoche y varios días, y comprobar que los eventos «Mostrar como: Disponible» no bloquean (**pendiente de comprobar** con el calendario real).
+- `https://api.xarangaelbecuadro.com/__bloques?mes=AAAA-MM` debe responder `404`: la clave interna de la caché no se sirve nunca. Ninguna respuesta puede contener horas de actuaciones.
+- La segunda petición del mismo mes, con la misma o con otra duración, debe servirse de la caché, sin otra consulta a Google (una por mes y 5 minutos para `/disponibilidad` y `/horarios`). Si no actúa, se replantea; la caché de Workers solo funciona en un dominio propio. **Pendiente de comprobar** tras conectar el dominio.
 - Ver el calendario en `https://xarangaelbecuadro.com` y en `https://dev.xarangaelbecuadro.com`. Hasta que la API exista en `main`, el calendario de `dev` mostrará los días como «sin información» y la web funcionará igual.
 
 ## Regla opcional de WAF

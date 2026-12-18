@@ -555,4 +555,60 @@ describe('Calendario', () => {
       navegar('siguiente').click();
     }
   });
+
+  describe('hoy y la antelación de 6 horas', () => {
+    const montarA = async (
+      anio: number,
+      mes: number,
+      dia: number,
+      hora: number,
+      minuto: number,
+    ) => {
+      vi.setSystemTime(new Date(anio, mes - 1, dia, hora, minuto));
+      await montar();
+      await cargar(`${anio}-${String(mes).padStart(2, '0')}`);
+    };
+
+    it('a las 17:50 aún queda el inicio de las 23:50 y hoy no es pasado', async () => {
+      await montarA(2027, 3, 15, 17, 50);
+      expect(dia('2027-03-15').classList).not.toContain('calendario__dia--pasado');
+      expect(dia('2027-03-15').getAttribute('aria-disabled')).not.toBe('true');
+    });
+
+    it('a las 17:51 hoy es pasado y no se puede elegir', async () => {
+      await montarA(2027, 3, 15, 17, 51);
+      expect(dia('2027-03-15').classList).toContain('calendario__dia--pasado');
+      expect(dia('2027-03-15').getAttribute('aria-disabled')).toBe('true');
+      dia('2027-03-15').click();
+      expect(elegidas).toEqual([]);
+    });
+
+    it('a las 17:51 mañana sigue siendo elegible y hoy se sigue distinguiendo', async () => {
+      await montarA(2027, 3, 15, 17, 51);
+      expect(dia('2027-03-16').classList).not.toContain('calendario__dia--pasado');
+      dia('2027-03-16').click();
+      expect(elegidas).toEqual(['2027-03-16']);
+      expect(dia('2027-03-15').classList).toContain('calendario__dia--hoy');
+    });
+
+    it('a primera hora del día siguiente, el nuevo hoy es elegible y el anterior es pasado', async () => {
+      await montarA(2027, 3, 16, 0, 1);
+      expect(dia('2027-03-15').classList).toContain('calendario__dia--pasado');
+      expect(dia('2027-03-16').classList).not.toContain('calendario__dia--pasado');
+      expect(dia('2027-03-16').classList).toContain('calendario__dia--hoy');
+    });
+
+    it('con el calendario abierto, hoy pasa a pasado al cumplirse el minuto', async () => {
+      vi.useRealTimers();
+      vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+      await montarA(2027, 3, 15, 17, 50);
+      expect(dia('2027-03-15').classList).not.toContain('calendario__dia--pasado');
+
+      vi.setSystemTime(new Date(2027, 2, 15, 17, 51));
+      vi.advanceTimersByTime(60_000);
+      await estable();
+
+      expect(dia('2027-03-15').classList).toContain('calendario__dia--pasado');
+    });
+  });
 });

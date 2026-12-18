@@ -10,7 +10,35 @@ import {
   MS_HORA,
   sumarDias,
   sumarMeses,
+  transicionDelDia,
 } from './zona-horaria.ts';
+
+describe('transicionDelDia', () => {
+  it('primavera (2027-03-28): 02:00 pasa a 03:00', () => {
+    const t = transicionDelDia('2027-03-28');
+    assert.deepEqual(t, {
+      instante: Date.UTC(2027, 2, 28, 1),
+      minutoAntes: 120,
+      minutoDespues: 180,
+    });
+  });
+
+  it('otoño (2027-10-31): 03:00 pasa a 02:00', () => {
+    const t = transicionDelDia('2027-10-31');
+    assert.deepEqual(t, {
+      instante: Date.UTC(2027, 9, 31, 1),
+      minutoAntes: 180,
+      minutoDespues: 120,
+    });
+  });
+
+  it('un día normal no tiene transición', () => {
+    assert.equal(transicionDelDia('2027-01-15'), null);
+    assert.equal(transicionDelDia('2027-07-15'), null);
+    assert.equal(transicionDelDia('2027-03-27'), null);
+    assert.equal(transicionDelDia('2027-10-30'), null);
+  });
+});
 
 describe('inicioDelDia y duracionDelDia', () => {
   it('invierno: 00:00 en Madrid es 23:00 UTC del día anterior', () => {

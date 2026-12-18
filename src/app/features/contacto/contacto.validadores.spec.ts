@@ -1,8 +1,12 @@
 import { FormControl } from '@angular/forms';
 import {
+  ContextoHora,
+  duracionValida,
   fechaDesdeHoy,
   fechaDisponible,
+  horaDisponible,
   hoyLocal,
+  minutosDeDuracion,
   opcionDe,
   textoRequerido,
 } from './contacto.validadores';
@@ -151,5 +155,102 @@ describe('fechaDisponible', () => {
     expect(dinamico(control('2027-04-12'))).toBeNull();
     estado = 'ocupado';
     expect(dinamico(control('2027-04-12'))).toEqual({ fechaOcupada: true });
+  });
+});
+
+describe('duracionValida', () => {
+  const con = (minutos: number) => duracionValida(() => minutos);
+
+  it('acepta de 30 min a 24 h en pasos de 10', () => {
+    expect(con(30)(control(0))).toBeNull();
+    expect(con(0)(control(2))).toBeNull();
+    expect(con(30)(control(2))).toBeNull();
+    expect(con(0)(control(24))).toBeNull();
+  });
+
+  it('el campo de horas vacío cuenta como 0', () => {
+    expect(con(30)(control(null))).toBeNull();
+    expect(con(30)(control(''))).toBeNull();
+    expect(con(0)(control(null))).toEqual({ duracionInvalida: true });
+  });
+
+  it('por debajo de 30 min es duracionInvalida', () => {
+    expect(con(20)(control(0))).toEqual({ duracionInvalida: true });
+    expect(con(10)(control(0))).toEqual({ duracionInvalida: true });
+    expect(con(0)(control(0))).toEqual({ duracionInvalida: true });
+  });
+
+  it('de más de 24 h es duracionExcesiva', () => {
+    expect(con(10)(control(24))).toEqual({ duracionExcesiva: true });
+    expect(con(0)(control(25))).toEqual({ duracionExcesiva: true });
+    expect(con(50)(control(24))).toEqual({ duracionExcesiva: true });
+  });
+
+  it('horas negativas, decimales o no numéricas son duracionInvalida', () => {
+    expect(con(30)(control(-1))).toEqual({ duracionInvalida: true });
+    expect(con(30)(control(1.5))).toEqual({ duracionInvalida: true });
+    expect(con(30)(control(NaN))).toEqual({ duracionInvalida: true });
+    expect(con(30)(control('2'))).toEqual({ duracionInvalida: true });
+  });
+
+  it('un minuto que no es múltiplo del paso es duracionInvalida', () => {
+    expect(con(35)(control(1))).toEqual({ duracionInvalida: true });
+  });
+
+  it('minutosDeDuracion suma horas y minutos', () => {
+    expect(minutosDeDuracion(2, 30)).toBe(150);
+    expect(minutosDeDuracion(null, 40)).toBe(40);
+    expect(minutosDeDuracion(-1, 0)).toBeNull();
+  });
+});
+
+describe('horaDisponible', () => {
+  const con = (contexto: ContextoHora) => horaDisponible(() => contexto);
+  const AHORA = new Date(2027, 2, 15, 10, 0);
+
+  it('una hora vacía es requerida en cualquier modo', () => {
+    expect(con({ modo: 'pendiente' })(control(''))).toEqual({ requerido: true });
+    expect(con({ modo: 'lista', horas: ['10:00'] })(control(''))).toEqual({ requerido: true });
+    expect(con({ modo: 'manual', hoy: false, ahora: AHORA })(control(''))).toEqual({
+      requerido: true,
+    });
+  });
+
+  it('con la lista, solo valen las horas de la lista', () => {
+    const v = con({ modo: 'lista', horas: ['10:00', '10:10'] });
+    expect(v(control('10:10'))).toBeNull();
+    expect(v(control('10:20'))).toEqual({ horaNoDisponible: true });
+  });
+
+  it('sin comprobar todavía, una hora con valor no vale', () => {
+    expect(con({ modo: 'pendiente' })(control('10:00'))).toEqual({ horaNoDisponible: true });
+  });
+
+  describe('a mano', () => {
+    it('exige el formato HH:mm', () => {
+      const v = con({ modo: 'manual', hoy: false, ahora: AHORA });
+      expect(v(control('10:00'))).toBeNull();
+      expect(v(control('23:50'))).toBeNull();
+      for (const malo of ['1000', '24:00', '10:60', '9:30', 'abc', '10:0']) {
+        expect(v(control(malo))).toEqual({ horaInvalida: true });
+      }
+    });
+
+    it('hoy no admite una hora anterior a ahora más 6 h', () => {
+      const v = con({ modo: 'manual', hoy: true, ahora: AHORA });
+      expect(v(control('15:50'))).toEqual({ horaPasada: true });
+      expect(v(control('16:00'))).toBeNull();
+      expect(v(control('23:50'))).toBeNull();
+    });
+
+    it('hoy, pasadas las 17:50 ninguna hora vale', () => {
+      const v = con({ modo: 'manual', hoy: true, ahora: new Date(2027, 2, 15, 17, 51) });
+      expect(v(control('23:50'))).toEqual({ horaPasada: true });
+    });
+
+    it('otro día admite cualquier hora', () => {
+      const v = con({ modo: 'manual', hoy: false, ahora: new Date(2027, 2, 15, 23, 0) });
+      expect(v(control('00:00'))).toBeNull();
+    });
   });
 });

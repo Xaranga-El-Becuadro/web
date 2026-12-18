@@ -80,6 +80,81 @@
     }
   }
 
+  // Grupo de la duración: horas y minutos siempre en la misma fila, también en móvil.
+  &__grupo {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    legend {
+      padding: 0;
+      margin-block-end: var(--space-1);
+      font-weight: var(--font-weight-bold);
+    }
+  }
+
+  &__duracion {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  &__ayuda,
+  &__nota {
+    margin: 0;
+    font-size: var(--font-size-small);
+  }
+
+  &__nota {
+    grid-column: 1 / -1;
+  }
+
+  // Avisos con acción (sin horas, más de 24 h) y resumen: recuadro de borde negro sobre el verde.
+  &__consulta,
+  &__resumen {
+    padding: var(--space-3);
+    border: 2px solid var(--color-text-inverse);
+    border-radius: var(--radius-md);
+  }
+
+  &__consulta {
+    display: grid;
+    gap: var(--space-2);
+    margin-block-start: var(--space-2);
+  }
+
+  &__consulta-texto,
+  &__resumen-titulo {
+    margin: 0;
+    font-weight: var(--font-weight-bold);
+  }
+
+  &__boton-consulta {
+    justify-self: start;
+    min-height: 44px;
+  }
+
+  &__resumen-lista {
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+
+    div {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    dt {
+      font-weight: var(--font-weight-bold);
+    }
+
+    dd {
+      margin: 0;
+    }
+  }
+
   &__contador {
     margin: 0;
     text-align: right;

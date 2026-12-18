@@ -5,8 +5,12 @@
  */
 export const DISPONIBILIDAD_CONFIG: {
   readonly url: string | null;
+  readonly urlHorarios: string | null;
   readonly mesesFuturos: number;
 } = {
   url: 'https://api.xarangaelbecuadro.com/disponibilidad',
+  urlHorarios: 'https://api.xarangaelbecuadro.com/horarios',
   mesesFuturos: 12,
 };
+
+export { REGLAS_CLIENTE } from './disponibilidad.reglas';

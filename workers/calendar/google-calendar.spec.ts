@@ -241,11 +241,30 @@ describe('consulta freeBusy', () => {
     assert.deepEqual(Object.keys(cuerpo).sort(), ['items', 'timeMax', 'timeMin', 'timeZone']);
     assert.equal(cuerpo.timeZone, 'Europe/Madrid');
     assert.deepEqual(cuerpo.items, [{ id: CALENDARIO }]);
-    // Desde las 00:00 del 28 de febrero hasta las 00:00 del 1 de abril (ya con horario de verano).
+    // Desde las 00:00 del 28 de febrero hasta las 00:00 del 3 de abril (ya con horario de verano).
     assert.equal(cuerpo.timeMin, new Date(inicioDelDia('2027-02-28')).toISOString());
-    assert.equal(cuerpo.timeMax, new Date(inicioDelDia('2027-04-01')).toISOString());
+    assert.equal(cuerpo.timeMax, new Date(inicioDelDia('2027-04-03')).toISOString());
     assert.equal(cuerpo.timeMin, '2027-02-27T23:00:00.000Z');
-    assert.equal(cuerpo.timeMax, '2027-03-31T22:00:00.000Z');
+    assert.equal(cuerpo.timeMax, '2027-04-02T22:00:00.000Z');
+  });
+
+  it('la ventana va de un día antes del primero a tres días después del último', async () => {
+    const casos: [mes: string, desde: string, hasta: string][] = [
+      ['2027-02', '2027-01-31', '2027-03-03'], // 28 días
+      ['2028-02', '2028-01-31', '2028-03-03'], // 29 días
+      ['2027-04', '2027-03-31', '2027-05-03'], // 30 días
+      ['2027-01', '2026-12-31', '2027-02-03'], // 31 días
+      ['2027-03', '2027-02-28', '2027-04-03'], // cambio de hora de primavera dentro del mes
+      ['2027-10', '2027-09-30', '2027-11-03'], // cambio de hora de otoño dentro del mes
+      ['2027-12', '2027-11-30', '2028-01-03'], // cambio de año
+    ];
+    for (const [mes, desde, hasta] of casos) {
+      const deps = crearDeps({});
+      await consultarOcupacion(env, mes, deps);
+      const cuerpo = JSON.parse(deFreebusy(deps.llamadas)[0].init.body as string);
+      assert.equal(cuerpo.timeMin, new Date(inicioDelDia(desde)).toISOString(), mes);
+      assert.equal(cuerpo.timeMax, new Date(inicioDelDia(hasta)).toISOString(), mes);
+    }
   });
 
   it('el primer día de enero consulta desde el 31 de diciembre', async () => {

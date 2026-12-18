@@ -37,7 +37,7 @@ description: Los tres Workers de Cloudflare (web, web-production y web-calendar)
 
 ## Worker de calendario
 
-- `/workers/calendar/index.ts` sirve `GET /disponibilidad?mes=AAAA-MM` en `api.xarangaelbecuadro.com` y se despliega solo desde `main`. Qué hace y su API: [calendario de disponibilidad](calendario.md); cómo configurarlo y operarlo: [configuración del calendario](calendario-configuracion.md).
+- `/workers/calendar/index.ts` sirve `GET /disponibilidad?mes=AAAA-MM` y `GET /horarios?fecha=AAAA-MM-DD&duracion=N` en `api.xarangaelbecuadro.com` (dos rutas en el mismo Worker, sin Worker nuevo, secretos ni bindings) y se despliega solo desde `main`. Qué hace y su API: [calendario de disponibilidad](calendario.md); cómo configurarlo y operarlo: [configuración del calendario](calendario-configuracion.md).
 - Sus secretos de ejecución son `GOOGLE_CALENDAR_ID` y `GOOGLE_SERVICE_ACCOUNT_JSON`; en local, `workers/calendar/.dev.vars`, ignorado por git. Sin ellos la API responde `503`.
 - En local, `npm run dev:calendar`. Los tests de los Workers se ejecutan con `npm run test:worker` y los tipos con `npx tsc -p workers/tsconfig.json --noEmit`.
 

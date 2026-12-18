@@ -82,6 +82,193 @@
           <ng-container *ngTemplateOutlet="errorTpl; context: { campo: 'fecha' }" />
         </div>
 
+        <fieldset class="contacto__campo contacto__grupo">
+          <legend>
+            {{ 'contacto.duracion.leyenda' | translate }}
+            <span aria-hidden="true">*</span>
+          </legend>
+          <div class="contacto__duracion">
+            <div class="contacto__campo">
+              <label for="contacto-duracionHoras">{{
+                'contacto.duracion.horas' | translate
+              }}</label>
+              <input
+                id="contacto-duracionHoras"
+                class="c-input c-input--on-accent"
+                [class.c-input--invalid]="error('duracionHoras')"
+                type="number"
+                inputmode="numeric"
+                formControlName="duracionHoras"
+                [attr.min]="limites.duracionHoras.min"
+                [attr.step]="1"
+                required
+                aria-required="true"
+                [attr.aria-invalid]="error('duracionHoras') ? 'true' : null"
+                [attr.aria-describedby]="
+                  error('duracionHoras') ? 'contacto-duracionHoras-error' : null
+                "
+              />
+            </div>
+            <div class="contacto__campo">
+              <label for="contacto-duracionMinutos">
+                {{ 'contacto.duracion.minutos' | translate }}
+              </label>
+              <select
+                id="contacto-duracionMinutos"
+                class="c-select c-select--on-accent"
+                formControlName="duracionMinutos"
+              >
+                @for (minutos of opcionesMinutos; track minutos) {
+                  <option [ngValue]="minutos">{{ minutos < 10 ? '0' + minutos : minutos }}</option>
+                }
+              </select>
+            </div>
+          </div>
+          <ng-container *ngTemplateOutlet="errorTpl; context: { campo: 'duracionHoras' }" />
+          @if (consultaPosible() === 'mas-24h') {
+            <div class="contacto__consulta" role="status">
+              <p class="contacto__consulta-texto">{{ 'contacto.duracion.masDe24' | translate }}</p>
+              <ng-container *ngTemplateOutlet="consultaTpl" />
+            </div>
+          }
+        </fieldset>
+
+        <div class="contacto__campo">
+          <label for="contacto-hora">
+            {{ 'contacto.etiquetas.hora' | translate }}
+            <span aria-hidden="true">*</span>
+          </label>
+          @if (estadoHora().tipo === 'manual') {
+            <input
+              id="contacto-hora"
+              class="c-input c-input--on-accent"
+              [class.c-input--invalid]="error('hora')"
+              type="time"
+              step="600"
+              formControlName="hora"
+              required
+              aria-required="true"
+              [attr.aria-invalid]="error('hora') ? 'true' : null"
+              [attr.aria-describedby]="
+                error('hora') ? 'contacto-hora-ayuda contacto-hora-error' : 'contacto-hora-ayuda'
+              "
+            />
+          } @else {
+            <fieldset class="contacto__grupo" role="none" [disabled]="horasEnLista().length === 0">
+              <select
+                id="contacto-hora"
+                class="c-select c-select--on-accent"
+                [class.c-select--invalid]="error('hora')"
+                formControlName="hora"
+                required
+                aria-required="true"
+                [attr.aria-invalid]="error('hora') ? 'true' : null"
+                [attr.aria-describedby]="
+                  error('hora') ? 'contacto-hora-ayuda contacto-hora-error' : 'contacto-hora-ayuda'
+                "
+              >
+                <option value="">
+                  {{
+                    (estadoHora().tipo === 'cargando'
+                      ? 'contacto.hora.buscando'
+                      : 'contacto.hora.elige'
+                    ) | translate
+                  }}
+                </option>
+                @for (grupo of gruposHoras(); track grupo.franja) {
+                  <optgroup [label]="'contacto.hora.franjas.' + grupo.franja | translate">
+                    @for (hora of grupo.horas; track hora) {
+                      <option [value]="hora">{{ hora }}</option>
+                    }
+                  </optgroup>
+                }
+              </select>
+            </fieldset>
+          }
+          <p id="contacto-hora-ayuda" class="contacto__ayuda" role="status">
+            @switch (estadoHora().tipo) {
+              @case ('bloqueada') {
+                {{ 'contacto.hora.ayuda' | translate }}
+              }
+              @case ('cargando') {
+                {{ 'contacto.hora.buscando' | translate }}
+              }
+              @case ('manual') {
+                {{ 'contacto.hora.sinComprobar' | translate }}
+              }
+              @default {
+                @if (!sinHoras()) {
+                  {{
+                    (horasEnLista().length === 1
+                      ? 'contacto.hora.encontradasUna'
+                      : 'contacto.hora.encontradas'
+                    ) | translate: { n: horasEnLista().length }
+                  }}
+                }
+              }
+            }
+          </p>
+          <ng-container *ngTemplateOutlet="errorTpl; context: { campo: 'hora' }" />
+          @if (horaDescartada()) {
+            <p class="contacto__aviso" role="status">
+              <svg
+                class="contacto__icono"
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path fill="currentColor" d="M12 2 1 21h22L12 2zm1 15h-2v-2h2v2zm0-4h-2V9h2v4z" />
+              </svg>
+              {{ 'contacto.hora.descartada' | translate }}
+            </p>
+          }
+          @if (sinHoras()) {
+            <div class="contacto__consulta" role="status">
+              <p class="contacto__consulta-texto">{{ 'contacto.hora.sinHoras' | translate }}</p>
+              <ng-container *ngTemplateOutlet="consultaTpl" />
+            </div>
+          }
+        </div>
+
+        @let r = resumen();
+        @if (r) {
+          <div class="contacto__campo contacto__campo--completo contacto__resumen" role="status">
+            <p class="contacto__resumen-titulo">{{ 'contacto.resumen.titulo' | translate }}</p>
+            <dl class="contacto__resumen-lista">
+              <div>
+                <dt>{{ 'contacto.resumen.fecha' | translate }}</dt>
+                <dd>{{ r.fecha }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'contacto.resumen.inicio' | translate }}</dt>
+                <dd>{{ r.hora }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'contacto.resumen.duracion' | translate }}</dt>
+                <dd>{{ r.duracion }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'contacto.resumen.fin' | translate }}</dt>
+                <dd>
+                  @if (r.finFecha) {
+                    {{
+                      'contacto.resumen.finOtroDia'
+                        | translate: { fecha: r.finFecha, hora: r.finHora }
+                    }}
+                  } @else {
+                    {{ r.finHora }}
+                  }
+                </dd>
+              </div>
+            </dl>
+          </div>
+        }
+        <p class="contacto__nota">
+          {{ 'contacto.resumen.nota' | translate }}
+        </p>
+
         <div class="contacto__campo">
           <label for="contacto-localidad">
             {{ 'contacto.etiquetas.localidad' | translate }}
@@ -100,29 +287,6 @@
             [attr.aria-describedby]="error('localidad') ? 'contacto-localidad-error' : null"
           />
           <ng-container *ngTemplateOutlet="errorTpl; context: { campo: 'localidad' }" />
-        </div>
-
-        <div class="contacto__campo">
-          <label for="contacto-hora">{{ 'contacto.etiquetas.hora' | translate }}</label>
-          <input
-            id="contacto-hora"
-            class="c-input c-input--on-accent"
-            type="time"
-            formControlName="hora"
-          />
-        </div>
-
-        <div class="contacto__campo">
-          <label for="contacto-duracion">{{ 'contacto.etiquetas.duracion' | translate }}</label>
-          <select
-            id="contacto-duracion"
-            class="c-select c-select--on-accent"
-            formControlName="duracion"
-          >
-            @for (duracion of duraciones; track duracion.id) {
-              <option [value]="duracion.id">{{ duracion.clave | translate }}</option>
-            }
-          </select>
         </div>
 
         <div class="contacto__campo contacto__campo--completo">
@@ -225,4 +389,14 @@
       {{ e.clave | translate: e.params }}
     </p>
   }
+</ng-template>
+
+<ng-template #consultaTpl>
+  <button
+    type="button"
+    class="c-button c-button--dark contacto__boton-consulta"
+    (click)="consultar()"
+  >
+    {{ 'contacto.consulta.boton' | translate }}
+  </button>
 </ng-template>

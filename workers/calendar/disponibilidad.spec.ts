@@ -1,13 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import {
-  ACTUACION_MINIMA_MS,
-  calcularMes,
-  CORTE_MADRUGADA_MIN,
-  MARGEN_MS,
-  type Bloque,
-  type EstadoDisponibilidad,
-} from './disponibilidad.ts';
+import { calcularMes, type Bloque, type EstadoDisponibilidad } from './disponibilidad.ts';
+import { horasValidas } from './horarios.ts';
 import { inicioDelDia, MS_MINUTO } from './zona-horaria.ts';
 
 /** Instante de `HH:MM` de una fecha; válido en días de 24 h. */
@@ -28,14 +22,6 @@ function estado(mes: string, fecha: string, bloques: Bloque[]): EstadoDisponibil
   return estados(mes, bloques)[fecha];
 }
 
-describe('constantes de negocio', () => {
-  it('actuación mínima 30 min, margen 60 min y corte a las 06:00', () => {
-    assert.equal(ACTUACION_MINIMA_MS, 30 * 60_000);
-    assert.equal(MARGEN_MS, 60 * 60_000);
-    assert.equal(CORTE_MADRUGADA_MIN, 360);
-  });
-});
-
 describe('calcularMes', () => {
   it('un mes sin bloques es todo disponible', () => {
     const dias = calcularMes('2027-04', []);
@@ -54,56 +40,38 @@ describe('calcularMes', () => {
     assert.equal(e['2027-04-11'], 'disponible');
   });
 
-  it('una actuación que ocupa casi todo el día con márgenes lo deja ocupado', () => {
-    // 01:00-23:00 ampliado a 00:00-24:00
+  it('la separación es de 90 min: 01:00-23:00 con sus 90 min por lado lo deja ocupado', () => {
     assert.equal(
       estado('2027-04', '2027-04-10', [bloque('2027-04-10', '01:00', '2027-04-10', '23:00')]),
       'ocupado',
     );
   });
 
-  it('dos actuaciones con hueco mayor de 30 min tras márgenes: parcial', () => {
-    // 08:00-10:00 -> libre desde 11:00; 12:30-14:30 -> libre hasta 11:30: hueco de 30 min exactos...
-    // Aquí 13:00 deja 11:00-12:00 = 60 min.
-    const b = [
-      bloque('2027-04-10', '08:00', '2027-04-10', '10:00'),
-      bloque('2027-04-10', '13:00', '2027-04-10', '15:00'),
-    ];
-    assert.equal(estado('2027-04', '2027-04-10', b), 'parcial');
-  });
-
-  it('hueco exactamente de 30 min tras márgenes: parcial', () => {
-    // El primer bloque acaba a las 10:00 (margen hasta 11:00) y el segundo empieza a las 12:30 (margen desde 11:30).
-    // Para aislar ese hueco, los extremos del día quedan cubiertos con márgenes.
-    const b = [
+  it('hueco de exactamente 30 min tras la separación: parcial; de 20 min: ocupado', () => {
+    // 00:00-10:00 bloquea hasta 11:30; 13:30-24:00 bloquea desde 12:00 (hueco de 30 min).
+    const justo = [
       bloque('2027-04-10', '00:00', '2027-04-10', '10:00'),
-      bloque('2027-04-10', '12:30', '2027-04-10', '24:00'),
+      bloque('2027-04-10', '13:30', '2027-04-11', '00:00'),
     ];
-    assert.equal(estado('2027-04', '2027-04-10', b), 'parcial');
-  });
-
-  it('hueco de 29 min tras márgenes: ocupado', () => {
-    const b = [
+    assert.equal(estado('2027-04', '2027-04-10', justo), 'parcial');
+    const corto = [
       bloque('2027-04-10', '00:00', '2027-04-10', '10:00'),
-      bloque('2027-04-10', '12:29', '2027-04-10', '24:00'),
+      bloque('2027-04-10', '13:20', '2027-04-11', '00:00'),
     ];
-    assert.equal(estado('2027-04', '2027-04-10', b), 'ocupado');
+    assert.equal(estado('2027-04', '2027-04-10', corto), 'ocupado');
   });
 
-  it('bloques solapados se funden', () => {
-    const b = [
+  it('bloques solapados y contiguos se funden', () => {
+    const solapados = [
       bloque('2027-04-10', '00:00', '2027-04-10', '12:00'),
-      bloque('2027-04-10', '10:00', '2027-04-10', '24:00'),
+      bloque('2027-04-10', '10:00', '2027-04-11', '00:00'),
     ];
-    assert.equal(estado('2027-04', '2027-04-10', b), 'ocupado');
-  });
-
-  it('bloques contiguos se funden', () => {
-    const b = [
+    assert.equal(estado('2027-04', '2027-04-10', solapados), 'ocupado');
+    const contiguos = [
       bloque('2027-04-10', '00:00', '2027-04-10', '12:00'),
-      bloque('2027-04-10', '12:00', '2027-04-10', '24:00'),
+      bloque('2027-04-10', '12:00', '2027-04-11', '00:00'),
     ];
-    assert.equal(estado('2027-04', '2027-04-10', b), 'ocupado');
+    assert.equal(estado('2027-04', '2027-04-10', contiguos), 'ocupado');
   });
 
   it('un bloque dentro de otro no cambia el resultado', () => {
@@ -114,66 +82,51 @@ describe('calcularMes', () => {
     assert.equal(estado('2027-04', '2027-04-10', b), 'parcial');
   });
 
-  it('evento de día completo: ocupado', () => {
+  it('evento de día completo: ocupado ese día y libre el siguiente salvo los primeros 90 min', () => {
     const b = [{ inicio: inicioDelDia('2027-04-10'), fin: inicioDelDia('2027-04-11') }];
     const e = estados('2027-04', b);
     assert.equal(e['2027-04-10'], 'ocupado');
-    assert.equal(e['2027-04-11'], 'disponible');
-    assert.equal(e['2027-04-09'], 'disponible');
+    assert.equal(e['2027-04-11'], 'parcial');
+    assert.equal(e['2027-04-12'], 'disponible');
+    assert.equal(e['2027-04-09'], 'parcial');
   });
 
   describe('eventos de varios días', () => {
-    it('los días intermedios son ocupado', () => {
+    it('los días intermedios son ocupado y el de inicio, parcial', () => {
       const e = estados('2027-04', [bloque('2027-04-10', '20:00', '2027-04-13', '03:00')]);
+      assert.equal(e['2027-04-10'], 'parcial');
       assert.equal(e['2027-04-11'], 'ocupado');
       assert.equal(e['2027-04-12'], 'ocupado');
     });
 
-    it('el día de inicio cuenta solo su tramo', () => {
-      const e = estados('2027-04', [bloque('2027-04-10', '20:00', '2027-04-13', '03:00')]);
-      assert.equal(e['2027-04-10'], 'parcial');
+    it('sin corte de madrugada: un fin a las 05:00 deja libre el resto del día de fin', () => {
+      const e = estados('2027-04', [bloque('2027-04-10', '20:00', '2027-04-11', '05:00')]);
+      assert.equal(e['2027-04-11'], 'parcial');
     });
 
-    it('fin antes de las 06:00: no cuenta en el día de fin', () => {
-      const e = estados('2027-04', [bloque('2027-04-10', '20:00', '2027-04-11', '05:59')]);
-      assert.equal(e['2027-04-11'], 'disponible');
-    });
-
-    it('fin exactamente a las 06:00: no cuenta en el día de fin', () => {
-      const e = estados('2027-04', [bloque('2027-04-10', '20:00', '2027-04-11', '06:00')]);
-      assert.equal(e['2027-04-11'], 'disponible');
-    });
-
-    it('fin pasadas las 06:00: el día de fin queda ocupado', () => {
-      const e = estados('2027-04', [bloque('2027-04-10', '20:00', '2027-04-11', '06:01')]);
+    it('un fin a las 23:00 del día de fin lo deja ocupado', () => {
+      const e = estados('2027-04', [bloque('2027-04-10', '20:00', '2027-04-11', '23:00')]);
       assert.equal(e['2027-04-11'], 'ocupado');
     });
 
-    it('fin a las 06:00 y unos segundos: bloquea el día de fin', () => {
-      const e = estados('2027-04', [
-        { inicio: a('2027-04-10', '20:00'), fin: a('2027-04-11', '06:00') + 30_000 },
-      ]);
-      assert.equal(e['2027-04-11'], 'ocupado');
+    it('cruza el fin de mes: el primer día del mes siguiente es parcial', () => {
+      const b = [bloque('2027-04-30', '22:00', '2027-05-01', '08:00')];
+      assert.equal(estado('2027-05', '2027-05-01', b), 'parcial');
+      assert.equal(estado('2027-04', '2027-04-30', b), 'parcial');
     });
 
-    it('cruza el fin de mes: el primer día del mes siguiente depende del corte', () => {
-      const largo = [bloque('2027-04-30', '22:00', '2027-05-01', '08:00')];
-      assert.equal(estado('2027-05', '2027-05-01', largo), 'ocupado');
-      assert.equal(estado('2027-04', '2027-04-30', largo), 'parcial');
-      const corto = [bloque('2027-04-30', '22:00', '2027-05-01', '04:00')];
-      assert.equal(estado('2027-05', '2027-05-01', corto), 'disponible');
+    it('cruza el fin de año (bisiesto incluido)', () => {
+      const b = [bloque('2027-12-31', '22:00', '2028-01-01', '08:00')];
+      assert.equal(estado('2028-01', '2028-01-01', b), 'parcial');
+      const bisiesto = [bloque('2028-02-28', '22:00', '2028-03-01', '08:00')];
+      assert.equal(estado('2028-02', '2028-02-29', bisiesto), 'ocupado');
     });
   });
 
-  it('fin exactamente a medianoche pertenece al día anterior', () => {
+  it('fin exactamente a medianoche: el día siguiente solo pierde sus primeros 90 min', () => {
     const e = estados('2027-04', [bloque('2027-04-10', '20:00', '2027-04-11', '00:00')]);
     assert.equal(e['2027-04-10'], 'parcial');
-    assert.equal(e['2027-04-11'], 'disponible');
-  });
-
-  it('varios días terminando a medianoche: el último día completo queda ocupado', () => {
-    const e = estados('2027-04', [bloque('2027-04-10', '20:00', '2027-04-12', '00:00')]);
-    assert.equal(e['2027-04-11'], 'ocupado');
+    assert.equal(e['2027-04-11'], 'parcial');
     assert.equal(e['2027-04-12'], 'disponible');
   });
 
@@ -181,46 +134,40 @@ describe('calcularMes', () => {
     const b = [
       { inicio: a('2027-03-27', '22:00'), fin: inicioDelDia('2027-03-28') + 7 * 3_600_000 },
     ];
-    // Acaba a las 08:00 locales (23 h de día): pasa del corte.
     const e = estados('2027-03', b);
     assert.equal(e['2027-03-27'], 'parcial');
-    assert.equal(e['2027-03-28'], 'ocupado');
+    assert.equal(e['2027-03-28'], 'parcial');
   });
 
-  it('día de 23 h: el hueco se mide con la duración real', () => {
-    // 01:00-... ampliado: ocupa desde 00:00 hasta 23 h de día: un hueco menor de 30 min es ocupado.
-    const inicioDia = inicioDelDia('2027-03-28');
-    const finDia = inicioDelDia('2027-03-29');
-    const b = [{ inicio: inicioDia + 3_600_000, fin: finDia - 3_600_000 - 20 * MS_MINUTO }];
-    // Márgenes: ocupa todo salvo 20 min al final: ocupado.
-    assert.equal(estado('2027-03', '2027-03-28', b), 'ocupado');
-    const b2 = [{ inicio: inicioDia + 3_600_000, fin: finDia - 3_600_000 - 40 * MS_MINUTO }];
-    assert.equal(estado('2027-03', '2027-03-28', b2), 'parcial');
+  it('día de 23 h y de 25 h: se calcula con su duración real', () => {
+    for (const [fecha, siguiente] of [
+      ['2027-03-28', '2027-03-29'],
+      ['2027-10-31', '2027-11-01'],
+    ]) {
+      const inicioDia = inicioDelDia(fecha);
+      const finDia = inicioDelDia(siguiente);
+      const separacion = 90 * MS_MINUTO;
+      // La separación cubre todo el día salvo, como mucho, el último inicio (a 10 min del final).
+      const ocupado = [{ inicio: inicioDia + 3_600_000, fin: finDia - separacion - 5 * MS_MINUTO }];
+      assert.equal(estado(fecha.slice(0, 7), fecha, ocupado), 'ocupado');
+      const parcial = [
+        { inicio: inicioDia + 3_600_000, fin: finDia - separacion - 10 * MS_MINUTO },
+      ];
+      assert.equal(estado(fecha.slice(0, 7), fecha, parcial), 'parcial');
+    }
   });
 
-  it('día de 25 h (2027-10-31): se calcula con 25 horas', () => {
-    const inicioDia = inicioDelDia('2027-10-31');
-    const finDia = inicioDelDia('2027-11-01');
-    const b = [{ inicio: inicioDia + 3_600_000, fin: finDia - 3_600_000 - 20 * MS_MINUTO }];
-    assert.equal(estado('2027-10', '2027-10-31', b), 'ocupado');
-    const b2 = [{ inicio: inicioDia + 3_600_000, fin: finDia - 3_600_000 - 40 * MS_MINUTO }];
-    assert.equal(estado('2027-10', '2027-10-31', b2), 'parcial');
-  });
-
-  it('bloque recortado por el rango de la consulta empieza antes del mes', () => {
-    // Empieza el 31 de marzo y acaba el 2 de abril a las 10:00: abril 1 es intermedio, abril 2 pasa del corte.
-    const b = [bloque('2027-03-31', '22:00', '2027-04-02', '10:00')];
-    const e = estados('2027-04', b);
+  it('bloque que empieza antes del mes o acaba después', () => {
+    const antes = [bloque('2027-03-31', '22:00', '2027-04-02', '10:00')];
+    const e = estados('2027-04', antes);
     assert.equal(e['2027-04-01'], 'ocupado');
-    assert.equal(e['2027-04-02'], 'ocupado');
+    assert.equal(e['2027-04-02'], 'parcial');
     assert.equal(e['2027-04-03'], 'disponible');
-  });
 
-  it('bloque que acaba después del mes: ocupa hasta el último día', () => {
-    const b = [bloque('2027-04-29', '22:00', '2027-05-03', '10:00')];
-    const e = estados('2027-04', b);
-    assert.equal(e['2027-04-29'], 'parcial');
-    assert.equal(e['2027-04-30'], 'ocupado');
+    const despues = [bloque('2027-04-29', '22:00', '2027-05-03', '10:00')];
+    const f = estados('2027-04', despues);
+    assert.equal(f['2027-04-29'], 'parcial');
+    assert.equal(f['2027-04-30'], 'ocupado');
   });
 
   it('bloque totalmente fuera del mes no tiene efecto', () => {
@@ -241,10 +188,38 @@ describe('calcularMes', () => {
   });
 
   it('el margen afecta al día de inicio incluso en los extremos del día', () => {
-    // Bloque 00:30-01:00: margen hasta 02:00; el resto del día sigue libre.
     assert.equal(
       estado('2027-04', '2027-04-10', [bloque('2027-04-10', '00:30', '2027-04-10', '01:00')]),
       'parcial',
     );
+  });
+
+  it('coherencia: parcial solo si hay alguna hora de 30 min, en todo un mes', () => {
+    const bloques: Bloque[] = [];
+    for (let d = 1; d <= 28; d++) {
+      const fecha = `2027-04-${String(d).padStart(2, '0')}`;
+      const inicio = (d * 37) % 20;
+      const fin = Math.min(24, inicio + 1 + ((d * 5) % 9));
+      bloques.push({
+        inicio: a(fecha, `${String(inicio).padStart(2, '0')}:00`),
+        fin: a(fecha, '00:00') + fin * 3_600_000,
+      });
+    }
+    bloques.push(bloque('2027-04-14', '20:00', '2027-04-16', '09:00'));
+    for (const { fecha, estado } of calcularMes('2027-04', bloques)) {
+      const hay = horasValidas(fecha, 30, bloques).length;
+      assert.equal(estado === 'ocupado', hay === 0, fecha);
+      assert.equal(estado === 'disponible', hay === 144, fecha);
+    }
+  });
+
+  it('un mes con 200 bloques se calcula en pocos milisegundos', () => {
+    const bloques: Bloque[] = Array.from({ length: 200 }, (_, i) => ({
+      inicio: inicioDelDia('2027-04-01') + i * 3 * 3_600_000,
+      fin: inicioDelDia('2027-04-01') + i * 3 * 3_600_000 + 3_600_000,
+    }));
+    const t0 = performance.now();
+    calcularMes('2027-04', bloques);
+    assert.ok(performance.now() - t0 < 100);
   });
 });

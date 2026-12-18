@@ -13,7 +13,7 @@ import {
 import { generarDisponibilidadMock } from './disponibilidad.mock';
 
 const URL = 'https://api.ejemplo.test/disponibilidad';
-const CONFIG: ConfigDisponibilidad = { url: URL, mesesFuturos: 12 };
+const CONFIG: ConfigDisponibilidad = { url: URL, urlHorarios: null, mesesFuturos: 12 };
 
 function respuesta(mes: string, estado = 'disponible', dias = 31): DisponibilidadMes {
   return {
@@ -238,7 +238,7 @@ describe('Disponibilidad', () => {
     });
 
     it('mesEnVentana respeta los meses futuros configurados', () => {
-      const { servicio } = preparar({ url: URL, mesesFuturos: 2 });
+      const { servicio } = preparar({ url: URL, urlHorarios: null, mesesFuturos: 2 });
       expect(servicio.mesEnVentana('2027-05')).toBe(true);
       expect(servicio.mesEnVentana('2027-06')).toBe(false);
     });
@@ -262,7 +262,10 @@ describe('Disponibilidad', () => {
   describe('datos de prueba', () => {
     it('sin URL usa el cargador del mock y no hace peticiones', async () => {
       const cargador = vi.fn(async () => ({ generarDisponibilidadMock }));
-      const { servicio, http } = preparar({ url: null, mesesFuturos: 12 }, cargador);
+      const { servicio, http } = preparar(
+        { url: null, urlHorarios: null, mesesFuturos: 12 },
+        cargador,
+      );
       servicio.cargar('2027-04');
       await vi.waitFor(() => expect(servicio.meses().get('2027-04')?.tipo).toBe('listo'));
       expect(cargador).toHaveBeenCalledTimes(1);
@@ -271,7 +274,7 @@ describe('Disponibilidad', () => {
     });
 
     it('sin URL ni cargador el mes queda en error', async () => {
-      const { servicio } = preparar({ url: null, mesesFuturos: 12 }, null);
+      const { servicio } = preparar({ url: null, urlHorarios: null, mesesFuturos: 12 }, null);
       servicio.cargar('2027-04');
       await vi.waitFor(() => expect(servicio.meses().get('2027-04')).toEqual({ tipo: 'error' }));
     });

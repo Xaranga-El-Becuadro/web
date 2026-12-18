@@ -4,6 +4,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
   ElementRef,
   inject,
@@ -11,10 +12,12 @@ import {
   input,
   linkedSignal,
   output,
+  signal,
   untracked,
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { EstadoDia } from '../disponibilidad.model';
+import { sinInicioHoy } from '../contacto.utilidades';
 import { hoyLocal } from '../contacto.validadores';
 import { CONFIG_DISPONIBILIDAD, Disponibilidad, mesDeFecha } from '../servicios/disponibilidad';
 import {
@@ -106,6 +109,8 @@ export class Calendario {
   readonly elegida = output<string>();
 
   protected readonly hoy = hoyLocal();
+  /** Hora actual, que se renueva cada minuto: hoy pasa a `pasado` cuando ya no queda ningún inicio. */
+  private readonly ahora = signal(new Date());
   protected readonly limites = limitesMeses(this.hoy, this.config.mesesFuturos);
   protected readonly claveDias = CLAVES_DIAS;
   protected readonly leyenda = ESTADOS_LEYENDA;
@@ -201,6 +206,8 @@ export class Calendario {
   });
 
   constructor() {
+    const reloj = setInterval(() => this.ahora.set(new Date()), 60_000);
+    inject(DestroyRef).onDestroy(() => clearInterval(reloj));
     effect(() => {
       const mes = this.mes();
       untracked(() => this.servicio.cargar(mes));
@@ -251,9 +258,15 @@ export class Calendario {
     afterNextRender(() => this.enfocar(destino), { injector: this.injector });
   }
 
-  /** Mismo método para pasado y futuro: lo que no se carga o falla es `desconocido`, nunca disponible. */
+  /**
+   * Mismo método para pasado y futuro: lo que no se carga o falla es `desconocido`, nunca
+   * disponible. Hoy es `pasado` cuando ya no queda ningún inicio por la antelación mínima.
+   */
   private estadoDe(fecha: string): EstadoDia {
-    return fecha < this.hoy ? 'pasado' : this.servicio.estadoDeFecha(fecha);
+    if (fecha < this.hoy || (fecha === this.hoy && sinInicioHoy(this.ahora()))) {
+      return 'pasado';
+    }
+    return this.servicio.estadoDeFecha(fecha);
   }
 
   private enfocar(fecha: string): void {

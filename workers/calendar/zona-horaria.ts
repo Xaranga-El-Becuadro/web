@@ -81,6 +81,41 @@ export function duracionDelDia(fecha: string): number {
   return inicioDelDia(sumarDias(fecha, 1)) - inicioDelDia(fecha);
 }
 
+export interface TransicionDelDia {
+  /** Instante (ms) del primer momento tras el cambio de hora. */
+  instante: number;
+  /** Minuto de pared justo antes del cambio (p. ej. 120 = 02:00). */
+  minutoAntes: number;
+  /** Minuto de pared del primer instante tras el cambio (p. ej. 180 = 03:00). */
+  minutoDespues: number;
+}
+
+/**
+ * Cambio de hora de un día local, o `null` si no lo hay. Solo se usa `Intl` en los dos
+ * extremos del día y, si difieren, en una búsqueda binaria sobre la rejilla de 10 minutos.
+ */
+export function transicionDelDia(fecha: string): TransicionDelDia | null {
+  const inicio = inicioDelDia(fecha);
+  const fin = inicioDelDia(sumarDias(fecha, 1));
+  const paso = 10 * MS_MINUTO;
+  const desfaseInicio = desfase(inicio);
+  if (desfase(fin - paso) === desfaseInicio) return null;
+
+  let bajo = 0;
+  let alto = Math.round((fin - inicio) / paso) - 1;
+  while (alto - bajo > 1) {
+    const medio = Math.floor((bajo + alto) / 2);
+    if (desfase(inicio + medio * paso) === desfaseInicio) bajo = medio;
+    else alto = medio;
+  }
+  const instante = inicio + alto * paso;
+  return {
+    instante,
+    minutoAntes: minutosDelDia(instante - paso) + 10,
+    minutoDespues: minutosDelDia(instante),
+  };
+}
+
 /** Todas las fechas `AAAA-MM-DD` de un mes `AAAA-MM`. */
 export function diasDelMes(mes: string): string[] {
   const [anio, m] = mes.split('-').map(Number);
