@@ -20,6 +20,8 @@ export interface VideoGaleria {
   readonly idYoutube?: string;
   /** Id numérico de TikTok (`plataforma: 'tiktok'`). Sin él se muestra el placeholder de vídeo. */
   readonly idTiktok?: string;
+  /** Portada local del vídeo; en TikTok es la única, y en YouTube sustituye a la de YouTube. */
+  readonly miniatura?: string;
   readonly claveTitulo: string;
   readonly proporcion?: Proporcion;
 }

@@ -24,6 +24,7 @@ export const ELEMENTOS_GALERIA = [
     tipo: 'video',
     plataforma: 'tiktok',
     idTiktok: '7713383469057035523',
+    miniatura: '/images/galeria/miniaturas/tiktok-01.webp',
     claveTitulo: 'galeria.videoTiktok01',
   },
   { id: 'actuacion-04', tipo: 'imagen', claveAlt: 'galeria.fotos.actuacion04' },
@@ -32,6 +33,7 @@ export const ELEMENTOS_GALERIA = [
     tipo: 'video',
     plataforma: 'tiktok',
     idTiktok: '7691439480070294806',
+    miniatura: '/images/galeria/miniaturas/tiktok-02.webp',
     claveTitulo: 'galeria.videoTiktok02',
   },
 ] as const satisfies readonly ElementoGaleria[];

@@ -29,6 +29,7 @@
               @if (el.plataforma === 'tiktok') {
                 <app-tiktok-player
                   [videoId]="el.idTiktok ?? null"
+                  [miniatura]="el.miniatura ?? null"
                   [titulo]="el.claveTitulo | translate"
                   [proporcion]="el.proporcion ?? proporciones.vertical"
                 />
