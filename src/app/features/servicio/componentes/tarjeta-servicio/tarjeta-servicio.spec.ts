@@ -44,7 +44,7 @@ describe('TarjetaServicio', () => {
 
     expect(img).not.toBeNull();
     expect(img?.getAttribute('loading')).toBe('lazy');
-    expect(img?.getAttribute('src')).toBe('/images/servicios/fallas.jpg');
+    expect(img?.getAttribute('src')).toBe('/images/servicios/fallas.webp');
     expect(img?.getAttribute('alt')).toBe(es.servicios.items.fallas.alt);
   });
 

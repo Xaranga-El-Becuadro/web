@@ -209,7 +209,7 @@ describe('Contacto', () => {
     });
 
     it('un tipo de evento inexistente es opción inválida', () => {
-      formulario().controls.tipoEvento.setValue('bodas' as never);
+      formulario().controls.tipoEvento.setValue('bautizos' as never);
       formulario().controls.tipoEvento.markAsTouched();
 
       expect(formulario().controls.tipoEvento.errors).toEqual({ opcionInvalida: true });

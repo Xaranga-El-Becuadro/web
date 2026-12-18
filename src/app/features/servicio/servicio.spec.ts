@@ -61,16 +61,15 @@ describe('Servicio', () => {
       });
     });
 
-    it('los nombres de los seis servicios son los esperados en castellano y valenciano', async () => {
+    it('los nombres de los cinco servicios son los esperados en castellano y valenciano', async () => {
       const nombres = () => todos('app-tarjeta-servicio h3').map(texto);
 
       expect(nombres()).toEqual([
         'Fallas',
         'Fiestas patronales',
-        'Moros y Cristianos',
+        'Bodas',
         'Semana Santa',
         'Despedidas',
-        'Eventos privados',
       ]);
 
       await TestBed.inject(TranslateService).use('ca');
@@ -79,10 +78,9 @@ describe('Servicio', () => {
       expect(nombres()).toEqual([
         'Falles',
         'Festes patronals',
-        'Moros i Cristians',
+        'Bodes',
         'Setmana Santa',
         'Despedides',
-        'Esdeveniments privats',
       ]);
     });
 

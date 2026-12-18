@@ -31,11 +31,11 @@ for (const ancho of ANCHOS) {
         }),
       );
 
-      expect(cajas.length).toBe(6);
+      expect(cajas.length).toBe(5);
       const columnasDistintas = new Set(cajas.map((c) => c.x));
       expect(columnasDistintas.size).toBe(columnas(ancho));
       const filas = new Set(cajas.map((c) => c.y));
-      expect(filas.size).toBe(6 / columnas(ancho));
+      expect(filas.size).toBe(Math.ceil(5 / columnas(ancho)));
     });
 
     test('las tarjetas tienen la misma anchura', async ({ page }) => {
@@ -85,7 +85,7 @@ for (const ancho of ANCHOS) {
         }),
       );
 
-      expect(pildoras.length).toBe(6);
+      expect(pildoras.length).toBe(5);
       for (const p of pildoras) {
         expect(p.left).toBeGreaterThanOrEqual(contenedor!.x - 1);
         expect(p.right).toBeLessThanOrEqual(contenedor!.x + contenedor!.width + 1);

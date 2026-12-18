@@ -70,10 +70,10 @@
         "descripcion": "Recorremos las calles de pueblos y ciudades llevando la fiesta allá donde vamos.",
         "alt": "Actuación de Xaranga El Becuadro en unas fiestas patronales"
       },
-      "morosCristianos": {
-        "nombre": "Moros y Cristianos",
-        "descripcion": "Acompañamos a las comparsas y filàs durante sus celebraciones y actos festivos.",
-        "alt": "Actuación de Xaranga El Becuadro en Moros y Cristianos"
+      "bodas": {
+        "nombre": "Bodas",
+        "descripcion": "Ponemos música a vuestra boda: del cortejo y la salida de la ceremonia a la fiesta con todos los invitados.",
+        "alt": "Actuación de Xaranga El Becuadro en una boda"
       },
       "semanaSanta": {
         "nombre": "Semana Santa",
@@ -84,11 +84,6 @@
         "nombre": "Despedidas",
         "descripcion": "Ponemos ritmo a vuestra despedida para que disfrutéis de un día inolvidable entre amigos.",
         "alt": "Actuación de Xaranga El Becuadro en una despedida"
-      },
-      "eventosPrivados": {
-        "nombre": "Eventos privados",
-        "descripcion": "Cumpleaños, celebraciones, eventos de empresa y cualquier ocasión que merezca una buena fiesta.",
-        "alt": "Actuación de Xaranga El Becuadro en un evento privado"
       }
     },
     "estilos": {

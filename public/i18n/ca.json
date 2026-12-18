@@ -70,10 +70,10 @@
         "descripcion": "Recorrem els carrers de pobles i ciutats portant la festa allà on anem.",
         "alt": "Actuació de Xaranga El Becuadro en unes festes patronals"
       },
-      "morosCristianos": {
-        "nombre": "Moros i Cristians",
-        "descripcion": "Acompanyem les comparses i filaes durant les seues celebracions i actes festius.",
-        "alt": "Actuació de Xaranga El Becuadro en Moros i Cristians"
+      "bodas": {
+        "nombre": "Bodes",
+        "descripcion": "Posem música al vostre casament: del seguici i l'eixida de la cerimònia a la festa amb tots els convidats.",
+        "alt": "Actuació de Xaranga El Becuadro en una boda"
       },
       "semanaSanta": {
         "nombre": "Setmana Santa",
@@ -84,11 +84,6 @@
         "nombre": "Despedides",
         "descripcion": "Posem ritme a la vostra despedida perquè gaudiu d'un dia inoblidable entre amics.",
         "alt": "Actuació de Xaranga El Becuadro en una despedida"
-      },
-      "eventosPrivados": {
-        "nombre": "Esdeveniments privats",
-        "descripcion": "Aniversaris, celebracions, esdeveniments d'empresa i qualsevol ocasió que meresca una bona festa.",
-        "alt": "Actuació de Xaranga El Becuadro en un esdeveniment privat"
       }
     },
     "estilos": {

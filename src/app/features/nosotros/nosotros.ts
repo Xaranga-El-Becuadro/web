@@ -13,7 +13,7 @@ import { VisorImagen } from '@shared/ui/dialogos/visor-imagen/visor-imagen';
 import { ImagenVisor, PROPORCIONES } from '@shared/ui/multimedia.model';
 
 /** Ruta de la foto de grupo. */
-const FOTO_GRUPO: string | null = '/images/nosotros/Nosotros.webp';
+const FOTO_GRUPO: string | null = '/images/nosotros/02-grupo.webp';
 
 @Component({
   selector: 'app-nosotros',
