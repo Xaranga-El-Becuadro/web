@@ -171,9 +171,14 @@ export function sitemapXml(entrada: EntradaGenerador): string | null {
   ].join('\n');
 }
 
+/** Imágenes y fuentes no llevan hash en el nombre: una semana de caché y revalidación en segundo plano. */
+const CACHE_ESTATICOS =
+  '\n/images/*\n  Cache-Control: public, max-age=604800, stale-while-revalidate=86400\n' +
+  '\n/fonts/*\n  Cache-Control: public, max-age=604800, stale-while-revalidate=86400\n';
+
 export function cabeceras(entrada: EntradaGenerador): string {
-  if (datosEntorno(entrada).indexar) {
-    return 'https://*.workers.dev/*\n  X-Robots-Tag: noindex\n';
-  }
-  return '/*\n  X-Robots-Tag: noindex, nofollow\n';
+  const robots = datosEntorno(entrada).indexar
+    ? 'https://*.workers.dev/*\n  X-Robots-Tag: noindex\n'
+    : '/*\n  X-Robots-Tag: noindex, nofollow\n';
+  return robots + CACHE_ESTATICOS;
 }

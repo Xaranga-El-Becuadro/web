@@ -56,6 +56,10 @@ export class Galeria {
   protected readonly instagramUrl = computed<string | null>(
     () => REDES_SOCIALES.find((red) => red.id === 'instagram')?.url || null,
   );
+  protected readonly tiktokUrl = computed<string | null>(
+    () => REDES_SOCIALES.find((red) => red.id === 'tiktok')?.url || null,
+  );
+  protected readonly hayRedes = computed(() => !!this.instagramUrl() || !!this.tiktokUrl());
 
   private readonly lista = viewChild.required<ElementRef<HTMLElement>>('lista');
   private readonly visor = viewChild.required(VisorImagen);

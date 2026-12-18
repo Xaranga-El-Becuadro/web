@@ -36,6 +36,8 @@ export class YoutubePlayer {
   readonly miniatura = input<string | null>(null);
   readonly proporcion = input<Proporcion>(PROPORCIONES.video);
   readonly autoplay = input(true);
+  /** Miniatura visible al cargar la página: se pide sin esperar y con prioridad alta. */
+  readonly prioritaria = input(false);
 
   private readonly iframe = viewChild<ElementRef<HTMLIFrameElement>>('iframe');
 

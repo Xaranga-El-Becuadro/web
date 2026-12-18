@@ -11,6 +11,19 @@
         referrerpolicy="strict-origin-when-cross-origin"
       ></iframe>
     } @else {
+      @if (origenMiniatura(); as origen) {
+        @if (!miniaturaFallida()) {
+          <img
+            class="tiktok-player__miniatura"
+            [src]="origen"
+            alt=""
+            loading="lazy"
+            decoding="async"
+            referrerpolicy="no-referrer"
+            (error)="miniaturaFallida.set(true)"
+          />
+        }
+      }
       <button
         type="button"
         class="tiktok-player__reproducir"

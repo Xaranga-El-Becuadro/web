@@ -68,7 +68,15 @@ describe('YoutubePlayer', () => {
       expect(iframe()).toBeNull();
       expect(miniatura()?.getAttribute('src')).toBe('images/galeria/miniaturas/a.jpg');
       expect(miniatura()?.getAttribute('loading')).toBe('lazy');
+      expect(miniatura()?.getAttribute('fetchpriority')).toBeNull();
       expect(boton()).not.toBeNull();
+    });
+
+    it('con prioritaria la miniatura se carga ya y con prioridad alta', async () => {
+      await poner({ prioritaria: true });
+
+      expect(miniatura()?.getAttribute('loading')).toBe('eager');
+      expect(miniatura()?.getAttribute('fetchpriority')).toBe('high');
     });
 
     it('el botón tiene un nombre accesible con el título del vídeo', () => {

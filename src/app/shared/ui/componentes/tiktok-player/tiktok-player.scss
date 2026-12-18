@@ -1,6 +1,9 @@
 :host {
   display: block;
   width: 100%;
+  // Vertical: a todo el ancho de un móvil sería enorme.
+  max-inline-size: 18rem;
+  margin-inline: auto;
 }
 
 .tiktok-player {
@@ -13,6 +16,7 @@
     background-color: var(--color-bg-surface);
   }
 
+  &__miniatura,
   &__iframe {
     position: absolute;
     inset: 0;
@@ -20,6 +24,10 @@
     width: 100%;
     height: 100%;
     border: 0;
+  }
+
+  &__miniatura {
+    object-fit: cover;
   }
 
   &__reproducir {

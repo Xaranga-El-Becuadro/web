@@ -48,7 +48,9 @@ describe('desarrollo', () => {
   });
 
   it('envía X-Robots-Tag', () => {
-    assert.equal(cabeceras(e), '/*\n  X-Robots-Tag: noindex, nofollow\n');
+    assert.ok(cabeceras(e).startsWith('/*\n  X-Robots-Tag: noindex, nofollow\n'));
+    assert.match(cabeceras(e), /\/images\/\*\n  Cache-Control: public, max-age=604800/);
+    assert.match(cabeceras(e), /\/fonts\/\*\n  Cache-Control: public, max-age=604800/);
   });
 });
 
@@ -71,7 +73,8 @@ describe('producción', () => {
   });
 
   it('marca noindex lo servido por workers.dev', () => {
-    assert.equal(cabeceras(e), 'https://*.workers.dev/*\n  X-Robots-Tag: noindex\n');
+    assert.ok(cabeceras(e).startsWith('https://*.workers.dev/*\n  X-Robots-Tag: noindex\n'));
+    assert.match(cabeceras(e), /\/images\/\*\n  Cache-Control: public, max-age=604800/);
   });
 
   it('no menciona el entorno de desarrollo', () => {

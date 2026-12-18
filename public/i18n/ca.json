@@ -120,10 +120,11 @@
     "videoBellaMix": "Bella Mix, Xaranga El Becuadro",
     "videoTiktok01": "Vídeo de TikTok de Xaranga El Becuadro (1)",
     "videoTiktok02": "Vídeo de TikTok de Xaranga El Becuadro (2)",
-    "instagram": {
+    "redes": {
       "titulo": "Vols vore'n més?",
-      "texto": "Seguix-nos en Instagram i assabenta't de les nostres pròximes actuacions.",
-      "boton": "Seguix-nos en Instagram",
+      "texto": "Seguix-nos en Instagram i TikTok i assabenta't de les nostres pròximes actuacions.",
+      "instagram": "Seguix-nos en Instagram",
+      "tiktok": "Seguix-nos en TikTok",
       "nuevaPestana": "S'obri en una pestanya nova"
     }
   },

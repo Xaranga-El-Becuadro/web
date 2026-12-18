@@ -16,7 +16,7 @@ description: Configuración SEO única, metadatos por idioma, Open Graph y Twitt
 - `src/index.html` conserva un bloque base seguro (`noindex, nofollow`, un `title`, una `description` y el marcador): es lo que sirve `npm start` y lo que sale de `ng build` si no se ejecuta el script.
 - `robots.txt` permite todo en ambos entornos y cita el sitemap solo en producción. Desarrollo no usa `Disallow: /`, porque impediría leer el `noindex`.
 - `sitemap.xml` existe solo en producción: URLs absolutas de `paginasIndexables`, sin anclas ni `lastmod`.
-- `_headers`: en desarrollo, `X-Robots-Tag: noindex, nofollow` para todo; en producción, `X-Robots-Tag: noindex` solo para `https://*.workers.dev/*`.
+- `_headers`: en desarrollo, `X-Robots-Tag: noindex, nofollow` para todo; en producción, `X-Robots-Tag: noindex` solo para `https://*.workers.dev/*`. En los dos entornos añade `Cache-Control: public, max-age=604800, stale-while-revalidate=86400` a `/images/*` y `/fonts/*` (ADR-40 de [ADR.md](ADR.md)).
 - En desarrollo, el `noindex` convive con la autenticación: nada se sirve sin credenciales (ni `robots.txt`), y el Worker conserva el `X-Robots-Tag` de `_headers` y lo añade a sus denegaciones ([despliegue](despliegue.md)).
 
 ## Metadatos por idioma

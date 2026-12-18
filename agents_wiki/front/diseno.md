@@ -66,7 +66,7 @@ description: Catálogo del sistema de diseño de la web con paleta y contraste, 
 - Fondo negro (sin `l-section--alt`) y título «En directo». Filtros Todo, Fotografías y Vídeos con el activo en amarillo (`c-button--primary`) y `aria-pressed`.
 - Rejilla de una columna y, desde `lg`, dos columnas iguales; el último elemento impar se centra con el ancho de una columna. Muestra 4 elementos y «Ver más» suma 4 más, con «Mostrando X de Y» en una región `aria-live`.
 - Cada elemento entra con un fundido breve, sin desplazamiento y sin salpicaduras decorativas.
-- Cierra con un bloque centrado con filete verde, `h3`, texto y botón amarillo de Instagram con icono SVG, que solo se pinta si hay URL.
+- Cierra con un bloque centrado con filete verde, `h3`, texto y los botones amarillos de Instagram y TikTok con icono SVG, uno al lado del otro y apilados si no caben; cada botón solo se pinta si hay URL y el bloque, si hay alguna.
 
 ## Sección Contacto
 

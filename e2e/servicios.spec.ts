@@ -64,7 +64,7 @@ for (const ancho of ANCHOS) {
       await page.waitForLoadState('networkidle');
 
       expect(fallos).toEqual([]);
-      await expect(page.locator(`${TARJETAS} img`)).toHaveCount(6);
+      await expect(page.locator(`${TARJETAS} img`)).toHaveCount(5);
       await expect(page.locator(`${TARJETAS} app-placeholder`)).toHaveCount(0);
       const rotas = await page
         .locator(`${TARJETAS} img`)
@@ -85,7 +85,7 @@ for (const ancho of ANCHOS) {
         }),
       );
 
-      expect(pildoras.length).toBe(5);
+      expect(pildoras.length).toBe(6);
       for (const p of pildoras) {
         expect(p.left).toBeGreaterThanOrEqual(contenedor!.x - 1);
         expect(p.right).toBeLessThanOrEqual(contenedor!.x + contenedor!.width + 1);

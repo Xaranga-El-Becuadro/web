@@ -5,7 +5,11 @@
     </h1>
 
     <div class="inicio__video">
-      <app-youtube-player [videoId]="video.videoId" [titulo]="'inicio.videoTitulo' | translate" />
+      <app-youtube-player
+        [videoId]="video.videoId"
+        [titulo]="'inicio.videoTitulo' | translate"
+        [prioritaria]="true"
+      />
     </div>
   </div>
 </section>

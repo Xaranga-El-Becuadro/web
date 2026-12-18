@@ -305,7 +305,7 @@ describe('Galeria', () => {
       expect(anfitrion().querySelector('h2')?.textContent?.trim()).toBe('En directo');
       expect(verMas()?.textContent?.trim()).toBe('Ver más');
       expect(boton('Fotografías')).toBeDefined();
-      expect(anfitrion().querySelector('.galeria__instagram-titulo')?.textContent?.trim()).toBe(
+      expect(anfitrion().querySelector('.galeria__redes-titulo')?.textContent?.trim()).toBe(
         '¿Quieres ver más?',
       );
     });
@@ -317,7 +317,7 @@ describe('Galeria', () => {
       expect(verMas()?.textContent?.trim()).toBe('Veure més');
       expect(boton('Fotografies')).toBeDefined();
       expect(anuncio()).toBe('Mostrant 4 de 7');
-      expect(anfitrion().querySelector('.galeria__instagram-titulo')?.textContent?.trim()).toBe(
+      expect(anfitrion().querySelector('.galeria__redes-titulo')?.textContent?.trim()).toBe(
         "Vols vore'n més?",
       );
     });
@@ -326,7 +326,7 @@ describe('Galeria', () => {
   describe('Instagram', () => {
     it('pinta el enlace con la URL del config, pestaña nueva y rel seguro', async () => {
       await crear(SEIS_FOTOS_Y_VIDEO);
-      const enlace = anfitrion().querySelector<HTMLAnchorElement>('.galeria__instagram a')!;
+      const enlace = anfitrion().querySelector<HTMLAnchorElement>('.galeria__redes a')!;
 
       expect(enlace.getAttribute('href')).toBe('https://www.instagram.com/prueba/');
       expect(enlace.getAttribute('target')).toBe('_blank');
@@ -335,11 +335,38 @@ describe('Galeria', () => {
       expect(enlace.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
     });
 
-    it('sin URL no hay bloque de Instagram', async () => {
-      redes.splice(0, redes.length, { id: 'instagram', url: '' });
+    it('sin ninguna URL no hay bloque de redes', async () => {
+      redes.splice(0, redes.length, { id: 'instagram', url: '' }, { id: 'tiktok', url: '' });
       await crear(SEIS_FOTOS_Y_VIDEO);
 
-      expect(anfitrion().querySelector('.galeria__instagram')).toBeNull();
+      expect(anfitrion().querySelector('.galeria__redes')).toBeNull();
+    });
+  });
+
+  describe('TikTok', () => {
+    it('pinta un segundo enlace con la URL del config, pestaña nueva y rel seguro', async () => {
+      redes.push({ id: 'tiktok', url: 'https://www.tiktok.com/@prueba' });
+      await crear(SEIS_FOTOS_Y_VIDEO);
+      const enlaces = anfitrion().querySelectorAll<HTMLAnchorElement>('.galeria__redes a');
+
+      expect(enlaces.length).toBe(2);
+      expect(enlaces[1].getAttribute('href')).toBe('https://www.tiktok.com/@prueba');
+      expect(enlaces[1].getAttribute('target')).toBe('_blank');
+      expect(enlaces[1].getAttribute('rel')).toBe('noopener noreferrer');
+      expect(enlaces[1].getAttribute('aria-label')).toContain('Se abre en una pestaña nueva');
+    });
+
+    it('sin URL de TikTok solo queda el botón de Instagram', async () => {
+      await crear(SEIS_FOTOS_Y_VIDEO);
+
+      expect(anfitrion().querySelectorAll('.galeria__redes a').length).toBe(1);
+    });
+
+    it('con solo TikTok el bloque se muestra con un único botón', async () => {
+      redes.splice(0, redes.length, { id: 'tiktok', url: 'https://www.tiktok.com/@prueba' });
+      await crear(SEIS_FOTOS_Y_VIDEO);
+
+      expect(anfitrion().querySelectorAll('.galeria__redes a').length).toBe(1);
     });
   });
 

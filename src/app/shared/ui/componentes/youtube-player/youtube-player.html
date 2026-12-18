@@ -17,7 +17,8 @@
             class="youtube-player__miniatura"
             [src]="origen"
             alt=""
-            loading="lazy"
+            [attr.loading]="prioritaria() ? 'eager' : 'lazy'"
+            [attr.fetchpriority]="prioritaria() ? 'high' : null"
             decoding="async"
             (error)="miniaturaFallida.set(true)"
           />

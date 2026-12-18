@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideTranslateService } from '@ngx-translate/core';
 import { TiktokPlayer } from './tiktok-player';
@@ -12,6 +14,7 @@ describe('TiktokPlayer', () => {
   const iframe = () => anfitrion().querySelector('iframe');
   const boton = () => anfitrion().querySelector<HTMLButtonElement>('button');
   const enlace = () => anfitrion().querySelector('a');
+  const miniatura = () => anfitrion().querySelector('img');
   const placeholder = () => anfitrion().querySelector('app-placeholder');
 
   const poner = async (entradas: Record<string, unknown>) => {
@@ -24,7 +27,11 @@ describe('TiktokPlayer', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TiktokPlayer],
-      providers: [provideTranslateService({ lang: 'es', fallbackLang: 'es', langs: ['es', 'ca'] })],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideTranslateService({ lang: 'es', fallbackLang: 'es', langs: ['es', 'ca'] }),
+      ],
     }).compileComponents();
     fixture = TestBed.createComponent(TiktokPlayer);
     fixture.componentRef.setInput('titulo', 'Pasacalles');
@@ -93,6 +100,65 @@ describe('TiktokPlayer', () => {
 
       expect(iframe()).toBeNull();
       expect(boton()).not.toBeNull();
+    });
+  });
+
+  describe('portada de TikTok', () => {
+    const PORTADA = 'https://p16-sign-va.tiktokcdn.com/portada.jpeg?x=1';
+    const OEMBED = (r: { url: string }) => r.url.startsWith('https://www.tiktok.com/oembed');
+    const peticion = () => TestBed.inject(HttpTestingController).expectOne(OEMBED);
+
+    it('pide el oEmbed del vídeo y pinta su thumbnail_url', async () => {
+      await poner({ videoId: ID });
+      const req = peticion();
+      expect(decodeURIComponent(req.request.url)).toContain(`https://www.tiktok.com/@/video/${ID}`);
+      req.flush({ thumbnail_url: PORTADA });
+      await fixture.whenStable();
+
+      expect(miniatura()?.getAttribute('src')).toBe(PORTADA);
+      expect(miniatura()?.getAttribute('alt')).toBe('');
+    });
+
+    it('rechaza una portada que no sea https de TikTok', async () => {
+      await poner({ videoId: ID });
+      peticion().flush({ thumbnail_url: 'https://ejemplo.com/portada.jpg' });
+      await fixture.whenStable();
+
+      expect(miniatura()).toBeNull();
+      expect(boton()).not.toBeNull();
+    });
+
+    it('si la petición falla se queda sin portada pero con botón', async () => {
+      await poner({ videoId: ID });
+      peticion().error(new ProgressEvent('error'));
+      await fixture.whenStable();
+
+      expect(miniatura()).toBeNull();
+      expect(boton()).not.toBeNull();
+    });
+
+    it('si la imagen no carga se oculta', async () => {
+      await poner({ videoId: ID });
+      peticion().flush({ thumbnail_url: PORTADA });
+      await fixture.whenStable();
+      miniatura()?.dispatchEvent(new Event('error'));
+      await fixture.whenStable();
+
+      expect(miniatura()).toBeNull();
+    });
+
+    it('la miniatura indicada por input tiene prioridad', async () => {
+      await poner({ videoId: ID, miniatura: '/images/galeria/miniaturas/a.webp' });
+      peticion().flush({ thumbnail_url: PORTADA });
+      await fixture.whenStable();
+
+      expect(miniatura()?.getAttribute('src')).toBe('/images/galeria/miniaturas/a.webp');
+    });
+
+    it('sin id válido no se hace ninguna petición', async () => {
+      await poner({ videoId: 'abc' });
+
+      TestBed.inject(HttpTestingController).expectNone(OEMBED);
     });
   });
 });
